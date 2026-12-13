@@ -10,5 +10,11 @@ const pinia = createPinia()
 app.use(pinia)
 app.use(router)
 
-app.mount('#app')
+app.config.errorHandler = (err, _instance, info) => {
+  console.error('Vue runtime error:', info, err)
+}
+
+router.isReady().then(() => {
+  app.mount('#app')
+})
 

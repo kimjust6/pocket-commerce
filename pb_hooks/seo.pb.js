@@ -4,6 +4,13 @@
  * Server-Side SEO Injection, Sitemap, and Robots.txt for PocketBase (GoJA runtime).
  */
 
+function sendSeoHtml(e, status, html) {
+    try {
+        e.response.header().set("Cache-Control", "no-cache, private, must-revalidate");
+    } catch (_) {}
+    return e.html(status, html);
+}
+
 routerAdd("GET", "/robots.txt", (e) => {
     const seo = require(__hooks + "/lib/seo.js");
     const origin = seo.getOrigin(e);
@@ -98,14 +105,27 @@ routerAdd("GET", "/{$}", (e) => {
         products,
     });
 
+    const initialRouteData = {
+        route: "home",
+        categories: seo.serializeCategories(categories),
+        products: {
+            items: seo.serializeProductCards(products, categories),
+            page: 1,
+            perPage: 8,
+            totalItems: products.length,
+            totalPages: 1,
+        },
+    };
+
     const html = seo.renderSeoHtml(origin, __hooks, {
         title: "Handcrafted Greeting Cards",
         description: seo.DEFAULT_DESCRIPTION,
         canonicalPath: "/",
         bodyHtml,
         jsonLd: seo.buildWebsiteSchema(origin),
+        initialRouteData,
     });
-    return e.html(200, html);
+    return sendSeoHtml(e, 200, html);
 });
 
 routerAdd("GET", "/shop", (e) => {
@@ -146,9 +166,35 @@ routerAdd("GET", "/shop", (e) => {
 
     const bodyHtml = seo.buildCatalogBodyHtml({ categories, title, description, products });
 
+    const initialRouteData = {
+        route: "shop",
+        queryOptions: {
+            categorySlug: categorySlug || null,
+            search: "",
+            minPrice: null,
+            maxPrice: null,
+            sort: "-created",
+            perPage: 50,
+        },
+        categories: seo.serializeCategories(categories),
+        products: {
+            items: seo.serializeProductCards(products.slice(0, 50), categories),
+            page: 1,
+            perPage: 50,
+            totalItems: products.length,
+            totalPages: 1,
+        },
+    };
+
     const origin = seo.getOrigin(e);
-    const html = seo.renderSeoHtml(origin, __hooks, { title, description, canonicalPath, bodyHtml });
-    return e.html(200, html);
+    const html = seo.renderSeoHtml(origin, __hooks, {
+        title,
+        description,
+        canonicalPath,
+        bodyHtml,
+        initialRouteData,
+    });
+    return sendSeoHtml(e, 200, html);
 });
 
 routerAdd("GET", "/shop/card/{slug}", (e) => {
@@ -210,7 +256,7 @@ routerAdd("GET", "/shop/card/{slug}", (e) => {
                 bodyHtml,
                 jsonLd: productSchema,
             });
-            return e.html(200, html);
+            return sendSeoHtml(e, 200, html);
         }
     } catch (_) {}
 
@@ -220,7 +266,7 @@ routerAdd("GET", "/shop/card/{slug}", (e) => {
         robots: "noindex, nofollow",
         canonicalPath: `/shop/card/${encodeURIComponent(slug)}`,
     });
-    return e.html(404, fallbackHtml);
+    return sendSeoHtml(e, 404, fallbackHtml);
 });
 
 const NO_INDEX_PATHS = ["/cart", "/checkout", "/checkout/success", "/account", "/profile", "/login", "/register"];
@@ -235,6 +281,6 @@ for (let i = 0; i < NO_INDEX_PATHS.length; i++) {
             robots: "noindex, nofollow",
             canonicalPath: path,
         });
-        return e.html(200, html);
+        return sendSeoHtml(e, 200, html);
     });
 }

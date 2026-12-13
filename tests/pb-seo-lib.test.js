@@ -78,5 +78,33 @@ describe('pb_hooks/lib/seo.js', () => {
     expect(html).toContain('\\u003c/script>')
     expect(html).toContain('<div id="app"><h1>Birthday Cat</h1></div>')
   })
+
+  it('injects escaped #initial-route-data script and serializes catalog payloads', () => {
+    const html = seo.renderSeoHtml('https://store.example.com', '/hooks', {
+      title: 'Shop',
+      canonicalPath: '/shop',
+      initialRouteData: { route: 'shop', note: '</script>' },
+    })
+
+    expect(html).toContain('<script id="initial-route-data" type="application/json">')
+    expect(html).toContain('"note":"\\u003c/script>"')
+
+    const cats = [
+      { id: 'c1', getString: (k) => ({ name: 'Birthday', slug: 'birthday', description: 'Bday' }[k] || '') },
+    ]
+    const prods = [
+      {
+        id: 'p1',
+        get: (k) => (k === 'images' ? ['/img.webp'] : ''),
+        getString: (k) => ({ name: 'Toast', slug: 'toast', status: 'active', category: 'c1' }[k] || ''),
+      },
+    ]
+
+    const serializedCats = seo.serializeCategories(cats)
+    const serializedProds = seo.serializeProductCards(prods, cats, { p1: 5.5 })
+    expect(serializedCats[0].slug).toBe('birthday')
+    expect(serializedProds[0].price).toBe(5.5)
+    expect(serializedProds[0].categorySlug).toBe('birthday')
+  })
 })
 

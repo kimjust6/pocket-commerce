@@ -1,0 +1,100 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { setBoundedCache, getBoundedCache } from '../src/utils/cache'
+
+const mockGetCategories = vi.fn()
+const mockGetProducts = vi.fn()
+const mockGetProduct = vi.fn()
+
+vi.mock('../src/services/catalogService', () => ({
+  getCategories: mockGetCategories,
+  getProducts: mockGetProducts,
+  getProduct: mockGetProduct,
+}))
+
+const { useCatalogStore } = await import('../src/stores/catalog.js')
+
+describe('Bounded Cache', () => {
+  it('evicts the oldest entry when exceeding maxSize and refreshes recency on get', () => {
+    const cache = new Map()
+    setBoundedCache(cache, 'a', 1, 2)
+    setBoundedCache(cache, 'b', 2, 2)
+    expect(getBoundedCache(cache, 'a')).toBe(1)
+    setBoundedCache(cache, 'c', 3, 2)
+
+    expect(cache.has('b')).toBe(false)
+    expect(cache.get('a')).toBe(1)
+    expect(cache.get('c')).toBe(3)
+  })
+})
+
+describe('Catalog Store', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('caches categories after first fetch', async () => {
+    mockGetCategories.mockResolvedValue([{ id: 'c1', name: 'Birthday' }])
+    const store = useCatalogStore()
+
+    const first = await store.fetchCategories()
+    const second = await store.fetchCategories()
+
+    expect(first).toEqual([{ id: 'c1', name: 'Birthday' }])
+    expect(second).toEqual(first)
+    expect(mockGetCategories).toHaveBeenCalledTimes(1)
+  })
+
+  it('caches product list queries by normalized filter key', async () => {
+    mockGetProducts.mockResolvedValue({ items: [{ id: 'p1', name: 'Card' }] })
+    const store = useCatalogStore()
+
+    await store.fetchProducts({ categorySlug: 'birthday', page: 1 })
+    await store.fetchProducts({ categorySlug: 'birthday', page: 1 })
+
+    expect(mockGetProducts).toHaveBeenCalledTimes(1)
+
+    await store.fetchProducts({ categorySlug: 'animals', page: 1 })
+    expect(mockGetProducts).toHaveBeenCalledTimes(2)
+  })
+
+  it('caches product details by both id and slug and clears on clearCache', async () => {
+    mockGetProduct.mockResolvedValue({ id: 'p1', slug: 'funny-cat', name: 'Funny Cat' })
+    const store = useCatalogStore()
+
+    await store.fetchProduct('p1')
+    const bySlug = await store.fetchProduct('funny-cat')
+
+    expect(bySlug?.name).toBe('Funny Cat')
+    expect(mockGetProduct).toHaveBeenCalledTimes(1)
+
+    store.clearCache()
+    await store.fetchProduct('funny-cat')
+    expect(mockGetProduct).toHaveBeenCalledTimes(2)
+  })
+
+  it('seeds categories and product list cache from initial route payload without network fetch', async () => {
+    const store = useCatalogStore()
+    const seeded = store.seedFromInitial({
+      route: 'home',
+      categories: [{ id: 'c1', name: 'Birthday', slug: 'birthday' }],
+      products: {
+        items: [{ id: 'p1', name: 'Toast Card', slug: 'toast-card' }],
+        page: 1,
+        perPage: 8,
+        totalItems: 1,
+        totalPages: 1,
+      },
+    })
+
+    expect(seeded).toBe(true)
+    const cats = await store.fetchCategories()
+    const prods = await store.fetchProducts({ perPage: 8 })
+
+    expect(cats).toEqual([{ id: 'c1', name: 'Birthday', slug: 'birthday' }])
+    expect(prods.items).toHaveLength(1)
+    expect(mockGetCategories).not.toHaveBeenCalled()
+    expect(mockGetProducts).not.toHaveBeenCalled()
+  })
+})

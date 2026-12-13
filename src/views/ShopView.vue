@@ -157,13 +157,14 @@
 import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Search } from 'lucide-vue-next'
-import { getProducts, getCategories } from '../services/catalogService'
+import { useCatalogStore } from '../stores/catalog'
 import { useProductFilters } from '../composables/useProductFilters'
 import ProductCard from '../components/products/ProductCard.vue'
 import ProductCardSkeleton from '../components/products/ProductCardSkeleton.vue'
 import Breadcrumbs from '../components/ui/Breadcrumbs.vue'
 
 const route = useRoute()
+const catalogStore = useCatalogStore()
 
 const loading = ref(true)
 const loadError = ref('')
@@ -192,8 +193,8 @@ async function fetchData() {
   loading.value = true
   loadError.value = ''
   try {
-    const res = await getProducts(toQueryOptions())
-    products.value = res.items
+    const res = await catalogStore.fetchProducts(toQueryOptions())
+    if (res) products.value = res.items
   } catch (err) {
     console.error('Error loading shop products:', err)
     loadError.value = 'Could not load greeting cards. Please try again.'
@@ -212,7 +213,7 @@ watch(
 
 onMounted(async () => {
   try {
-    categories.value = await getCategories()
+    categories.value = await catalogStore.fetchCategories()
   } catch (err) {
     console.error('Error fetching categories:', err)
   }

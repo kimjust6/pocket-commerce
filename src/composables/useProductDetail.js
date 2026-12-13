@@ -1,8 +1,9 @@
 import { ref, computed } from 'vue'
-import { getProduct } from '../services/catalogService'
+import { useCatalogStore } from '../stores/catalog'
 import { updateSeoMeta, buildProductJsonLd } from '../utils/seo'
 
 export function useProductDetail() {
+  const catalogStore = useCatalogStore()
   const loading = ref(true)
   const product = ref(null)
   const selectedImage = ref('')
@@ -23,9 +24,9 @@ export function useProductDetail() {
   async function loadProduct(slug) {
     loading.value = true
     try {
-      const res = await getProduct(slug)
-      product.value = res
+      const res = await catalogStore.fetchProduct(slug)
       if (res) {
+        product.value = res
         selectedImage.value = res.primaryImage
         if (res.variants?.length > 0) {
           selectedVariant.value = res.variants[0]

@@ -76,6 +76,11 @@ function renderSeoHtml(originOrEvent, hooksDir, opts) {
         headTags.push(`<script id="seo-json-ld" type="application/ld+json">${safeJson}</script>`);
     }
 
+    if (opts.initialRouteData) {
+        const safePayload = JSON.stringify(opts.initialRouteData).replace(/</g, "\\u003c");
+        headTags.push(`<script id="initial-route-data" type="application/json">${safePayload}</script>`);
+    }
+
     const baseHtml = stripDefaultSeoTags(loadIndexTemplate(hooksDir));
     let rendered = baseHtml.replace("</head>", `    ${headTags.join("\n    ")}\n  </head>`);
     if (opts.bodyHtml) {
@@ -272,6 +277,48 @@ function buildProductBodyHtml({ name, primaryImage, minPrice, description }) {
     );
 }
 
+function serializeCategories(categories) {
+    return (categories || []).map((c) => ({
+        id: c.id,
+        name: c.getString("name"),
+        slug: c.getString("slug"),
+        description: c.getString("description"),
+    }));
+}
+
+function serializeProductCards(products, categories, minPricesByProduct) {
+    const list = products || [];
+    const priceMap = minPricesByProduct || getMinVariantPricesByProduct(list);
+    const catById = {};
+    (categories || []).forEach((c) => {
+        catById[c.id] = c;
+    });
+
+    return list.map((p) => {
+        const images = parseProductImages(p.get("images"));
+        const catId = p.getString("category");
+        const cat = catById[catId];
+        const price = priceMap[p.id] !== undefined ? priceMap[p.id] : 4.99;
+        return {
+            id: p.id,
+            name: p.getString("name"),
+            slug: p.getString("slug"),
+            description: p.getString("description"),
+            status: p.getString("status"),
+            category: catId,
+            categoryName: cat ? cat.getString("name") : "Greetings",
+            categorySlug: cat ? cat.getString("slug") : "birthday",
+            images,
+            primaryImage: images[0] || DEFAULT_IMAGE,
+            price,
+            compareAtPrice: 0,
+            variants: [],
+            created: p.getString("created"),
+            updated: p.getString("updated"),
+        };
+    });
+}
+
 module.exports = {
     SITE_NAME,
     DEFAULT_DESCRIPTION,
@@ -290,4 +337,6 @@ module.exports = {
     buildProductSchema,
     buildCatalogBodyHtml,
     buildProductBodyHtml,
+    serializeCategories,
+    serializeProductCards,
 };

@@ -25,15 +25,17 @@ pocket-commerce/
 │   ├── main.js                # App bootstrap (Pinia + Router)
 │   ├── App.vue                # Root layout (Navbar, RouterView, CartDrawer, Footer, Toast)
 │   ├── router/index.js        # Vue Router routes, auth guard, and SEO meta updates
-│   ├── services/pocketbase.js # PocketBase JS SDK client & collection service helpers
-│   ├── stores/                # Pinia stores (auth, cart, theme, toast)
+│   ├── services/              # PocketBase client (pbClient.js), catalog, orders, payments, auth
+│   ├── stores/                # Pinia stores (auth, cart, catalog, theme, toast)
+│   ├── composables/           # Reusable Composition API logic (checkout, filters, addresses)
 │   ├── views/                 # Route views (Home, Shop, ProductDetail, Cart, Checkout, Account, etc.)
 │   ├── components/            # Reusable UI, cart, layout, auth, and product components
-│   └── utils/                 # Formatters and client-side SEO meta helpers
+│   └── utils/                 # Formatters, pricing, cache, storage, and client-side SEO helpers
 ├── pb_hooks/                  # PocketBase JavaScript hooks (GoJA runtime)
+│   ├── main.pb.js             # Global HTTP security (CSP), caching, and header middleware
 │   ├── stripe.pb.js           # Stripe Checkout session creation, verification, and webhook handler
-│   ├── seo.pb.js              # Server-side SEO injection, /sitemap.xml, and /robots.txt
-│   └── lib/                   # Shared GoJA utilities (seo.js, common.js, banano.js)
+│   ├── seo.pb.js              # Server-side SEO injection, #initial-route-data hydration, /sitemap.xml, /robots.txt
+│   └── lib/                   # Shared GoJA utilities (seo.js, stripe.js, common.js, banano.js)
 ├── pb_public/                 # Compiled Vite static assets served directly by PocketBase
 ├── pb_data/                   # SQLite database files (DO NOT COMMIT dynamic data)
 ├── scripts/                   # Helper scripts (typegen, Banano runner, phio patch)
@@ -60,8 +62,9 @@ PocketBase runs JavaScript hooks inside **GoJA** (a Go-based ECMAScript engine),
 
 ## 4. Frontend Conventions (`src/`)
 
-- Use Vue 3 Composition API (`<script setup>`) and Pinia stores (`useAuthStore`, `useCartStore`, `useThemeStore`, `useToastStore`).
-- Keep PocketBase API calls centralized in `src/services/pocketbase.js`.
+- Use Vue 3 Composition API (`<script setup>`) and Pinia stores (`useAuthStore`, `useCartStore`, `useCatalogStore`, `useThemeStore`, `useToastStore`).
+- Keep PocketBase API calls centralized in `src/services/` (`pbClient.js`, `catalogService.js`, `orderService.js`, `paymentService.js`, `addressService.js`, `authService.js`).
+- `useCatalogStore` automatically hydrates from `<script id="initial-route-data">` injected by `pb_hooks/seo.pb.js` on initial page load.
 - Use Tailwind CSS + DaisyUI utility classes.
 
 ---

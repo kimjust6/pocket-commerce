@@ -7,7 +7,7 @@
 ## Features
 
 - **Greeting Card Catalog**: Interactive browsing experience for jokes, memes, and premium greeting cards categorized for quick discovery.
-- **Neo-Brutalist Visuals**: Sleek typography, thick borders, robust shadows, and vibrant HSL palettes built with Tailwind CSS, Alpine.js, and DaisyUI.
+- **Clean Modern UI**: Responsive design, crisp typography, and warm tactile palettes built with Vue 3, Tailwind CSS, and DaisyUI.
 - **Intuitive Cart & Session Management**: Cart persistence using session cookies, supporting seamless transition of items from guest sessions to authenticated accounts.
 - **Smooth Checkout Pipelines**:
   - **Guest Checkout**: Automatic secure guest registration via anonymous authentication plugin so users can check out frictionlessly.
@@ -81,12 +81,13 @@ Follow these steps to get your own card commerce store running locally:
 - `src/` - Vue 3 Single Page Application
   - `components/` - Modular UI, layout, product card, and cart drawer components
   - `views/` - Route views (Home, Shop, ProductDetail, Cart, Checkout, Account, Profile, Auth)
-  - `stores/` - Pinia state stores (cart, auth, theme, toast)
-  - `services/` - PocketBase JS SDK client and API wrappers
+  - `stores/` - Pinia state stores (`cart`, `catalog`, `auth`, `theme`, `toast`)
+  - `services/` - PocketBase JS SDK client (`pbClient.js`) and domain API wrappers
+  - `composables/` - Reusable Composition API hooks (`useCheckout`, `useProductFilters`, etc.)
   - `router/` - Vue Router configuration with auth route guards
 - `public/` - Static assets, images, and card illustrations served by Vite and copied to `pb_public/`
 - `pb_public/` - Compiled static frontend bundle directly served by PocketBase and deployed to PocketHost
-- `pb_hooks/` - PocketBase GoJA hooks (Banano crypto runner, etc.)
+- `pb_hooks/` - PocketBase GoJA hooks (`main.pb.js` security/CSP, `seo.pb.js` SSR metadata & `#initial-route-data` hydration, `stripe.pb.js` checkout & webhooks)
 - `pb_data/` - SQLite database files and store data
 - `tests/` - Vitest unit test suites
 

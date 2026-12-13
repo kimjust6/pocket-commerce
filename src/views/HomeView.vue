@@ -187,10 +187,11 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { Leaf, Palette, Truck } from 'lucide-vue-next'
-import { getProducts, getCategories } from '../services/catalogService'
+import { useCatalogStore } from '../stores/catalog'
 import ProductCard from '../components/products/ProductCard.vue'
 import ProductCardSkeleton from '../components/products/ProductCardSkeleton.vue'
 
+const catalogStore = useCatalogStore()
 const loading = ref(true)
 const loadError = ref('')
 const bestSellers = ref([])
@@ -229,11 +230,11 @@ async function loadHomeData() {
   loadError.value = ''
   try {
     const [productsRes, categoriesRes] = await Promise.all([
-      getProducts({ perPage: 8 }),
-      getCategories(),
+      catalogStore.fetchProducts({ perPage: 8 }),
+      catalogStore.fetchCategories(),
     ])
-    bestSellers.value = productsRes.items
-    categories.value = categoriesRes
+    if (productsRes) bestSellers.value = productsRes.items
+    if (categoriesRes) categories.value = categoriesRes
   } catch (err) {
     console.error('Home data load error:', err)
     loadError.value = 'Could not load featured cards right now.'
