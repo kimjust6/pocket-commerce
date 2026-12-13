@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500" role="img" aria-label="Image Missing">
+  <rect width="400" height="500" fill="#f5f5f4" />
+  <rect x="24" y="24" width="352" height="452" rx="18" fill="#fafaf9" stroke="#d6d3d1" stroke-width="2" stroke-dasharray="8 8" />
+  <g transform="translate(152, 185)" fill="none" stroke="#a8a29e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="8" width="88" height="72" rx="10" />
+    <circle cx="30" cy="32" r="7" />
+    <path d="M12 68 L38 44 L56 60 L68 48 L84 68" />
+    <line x1="2" y1="2" x2="94" y2="86" stroke="#78716c" stroke-width="4.5" />
+  </g>
+  <text x="200" y="308" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#57534e">
+    Image Missing
+  </text>
+  <text x="200" y="334" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="13" font-weight="500" fill="#78716c">
+    Preview unavailable
+  </text>
+</svg>

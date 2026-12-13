@@ -127,6 +127,31 @@ describe('PocketBase Service', () => {
       mockPb.collection('products').getList.mockRejectedValue(new Error('db fail'))
       await expect(getProducts({ perPage: 12 })).rejects.toThrow('db fail')
     })
+
+    it('resolves PocketBase uploaded filenames to file URLs for product images and primaryImage', async () => {
+      mockPb.collection('products').getList.mockResolvedValue({
+        page: 1,
+        perPage: 30,
+        totalItems: 1,
+        totalPages: 1,
+        items: [
+          {
+            id: 'prd_img',
+            name: 'Uploaded Card',
+            images: ['front_abc.webp', 'inside_def.webp'],
+            expand: { category: { name: 'Birthday', slug: 'birthday' } },
+          },
+        ],
+      })
+      mockPb.collection('product_variants').getFullList.mockResolvedValue([])
+
+      const res = await getProducts({})
+      expect(res.items[0].images).toEqual([
+        'https://pb.test/api/files/prd_img/front_abc.webp',
+        'https://pb.test/api/files/prd_img/inside_def.webp',
+      ])
+      expect(res.items[0].primaryImage).toBe('https://pb.test/api/files/prd_img/front_abc.webp')
+    })
   })
 
   describe('getProduct', () => {

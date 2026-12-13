@@ -137,5 +137,33 @@ describe('pb_hooks/lib/seo.js', () => {
     expect(serializedProds[0].price).toBe(5.5)
     expect(serializedProds[0].categorySlug).toBe('birthday')
   })
+
+  it('resolves PocketBase filenames in parseProductImages and serializeProductCards', () => {
+    expect(seo.parseProductImages(['photo_abc.webp', '/local.webp'], 'prd123')).toEqual([
+      '/api/files/products/prd123/photo_abc.webp',
+      '/local.webp',
+    ])
+
+    const prods = [
+      {
+        id: 'prd_file',
+        get: (k) => (k === 'images' ? ['front.webp', 'back.webp'] : ''),
+        getString: (k) => ({ name: 'File Card', slug: 'file-card', status: 'active' }[k] || ''),
+      },
+      {
+        id: 'prd_empty',
+        get: (k) => (k === 'images' ? [] : ''),
+        getString: (k) => ({ name: 'Empty Card', slug: 'empty-card', status: 'active' }[k] || ''),
+      },
+    ]
+    const serialized = seo.serializeProductCards(prods, [], {})
+    expect(serialized[0].images).toEqual([
+      '/api/files/products/prd_file/front.webp',
+      '/api/files/products/prd_file/back.webp',
+    ])
+    expect(serialized[0].primaryImage).toBe('/api/files/products/prd_file/front.webp')
+    expect(serialized[1].images).toEqual(['/card-birthday.webp'])
+    expect(serialized[1].primaryImage).toBe('/card-birthday.webp')
+  })
 })
 

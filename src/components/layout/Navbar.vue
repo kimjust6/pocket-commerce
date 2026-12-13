@@ -137,6 +137,12 @@
               <li class="px-3 py-1 font-bold text-xs text-base-content/70 border-b border-stone-100 dark:border-stone-800">
                 Signed in as {{ authStore.user?.username || authStore.user?.email }}
               </li>
+              <li v-if="authStore.isAdmin">
+                <router-link to="/admin" class="text-primary font-bold">
+                  <Shield class="w-3.5 h-3.5" />
+                  Admin Portal
+                </router-link>
+              </li>
               <li><router-link to="/account">My Orders</router-link></li>
               <li><router-link to="/addresses">Shipping Addresses</router-link></li>
               <li><router-link to="/profile">Profile Settings</router-link></li>
@@ -165,7 +171,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { Mail, Sun, Moon, Menu, ChevronDown, Search, ShoppingCart } from 'lucide-vue-next'
+import { Mail, Sun, Moon, Menu, ChevronDown, Search, ShoppingCart, Shield } from 'lucide-vue-next'
 import { CATEGORY_LINKS } from '../../constants/navigation'
 import { useAuthStore } from '../../stores/auth'
 import { useCartStore } from '../../stores/cart'

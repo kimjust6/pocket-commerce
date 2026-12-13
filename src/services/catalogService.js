@@ -1,12 +1,13 @@
-import { pb } from './pbClient'
+import { pb, getFileUrl } from './pbClient'
 
 const DEFAULT_PRODUCT_IMAGE = '/card-birthday.webp'
 const DEFAULT_PRODUCT_PRICE = 4.99
 
 /**
  * Normalize product images from array, JSON string, or single string.
+ * Resolves PocketBase file names to full file URLs when a record is provided.
  */
-export function normalizeProductImages(rawImages) {
+export function normalizeProductImages(rawImages, record = null) {
   let images = []
   if (Array.isArray(rawImages)) {
     images = rawImages
@@ -18,7 +19,12 @@ export function normalizeProductImages(rawImages) {
       images = [rawImages]
     }
   }
-  return images.length > 0 ? images : [DEFAULT_PRODUCT_IMAGE]
+  const resolved = images
+    .map((img) => String(img || '').trim())
+    .filter(Boolean)
+    .map((img) => (record ? getFileUrl(record, img) : img))
+    .filter(Boolean)
+  return resolved.length > 0 ? resolved : [DEFAULT_PRODUCT_IMAGE]
 }
 
 /**
@@ -43,7 +49,7 @@ export function extractVariantPricing(variants = []) {
  * Normalize a raw PocketBase product record with its variants and optional reviews.
  */
 export function normalizeProduct(product, variants = [], reviews = undefined) {
-  const images = normalizeProductImages(product.images)
+  const images = normalizeProductImages(product.images, product)
   const { price, compareAtPrice } = extractVariantPricing(variants)
 
   const normalized = {

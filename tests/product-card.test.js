@@ -59,4 +59,57 @@ describe('ProductCard', () => {
     expect(toastStore.toasts).toHaveLength(1)
     expect(toastStore.toasts[0].message).toContain('Birthday Cat Card')
   })
+
+  it('uses the first image in product.images for the preview when available', () => {
+    const wrapper = mount(ProductCard, {
+      props: {
+        product: {
+          ...sampleProduct,
+          images: ['/api/files/products/prd_1/custom.webp', '/api/files/products/prd_1/second.webp'],
+          primaryImage: '/og-image.webp',
+        },
+      },
+      global: { stubs: { RouterLink: RouterLinkStub } },
+    })
+
+    expect(wrapper.find('img').attributes('src')).toBe('/api/files/products/prd_1/custom.webp')
+  })
+
+  it('falls back to missing-image.svg when the product image fails to load', async () => {
+    const wrapper = mount(ProductCard, {
+      props: { product: sampleProduct },
+      global: { stubs: { RouterLink: RouterLinkStub } },
+    })
+
+    const img = wrapper.find('img')
+    await img.trigger('error')
+    expect(img.attributes('src')).toBe('/missing-image.svg')
+
+    await img.trigger('error')
+    expect(img.attributes('src')).toBe('/missing-image.svg')
+  })
+
+  it('tries subsequent product images before falling back to missing-image.svg', async () => {
+    const wrapper = mount(ProductCard, {
+      props: {
+        product: {
+          ...sampleProduct,
+          images: ['/broken-1.webp', '/broken-2.webp', '/valid-3.webp'],
+        },
+      },
+      global: { stubs: { RouterLink: RouterLinkStub } },
+    })
+
+    const img = wrapper.find('img')
+    expect(img.attributes('src')).toBe('/broken-1.webp')
+
+    await img.trigger('error')
+    expect(img.attributes('src')).toBe('/broken-2.webp')
+
+    await img.trigger('error')
+    expect(img.attributes('src')).toBe('/valid-3.webp')
+
+    await img.trigger('error')
+    expect(img.attributes('src')).toBe('/missing-image.svg')
+  })
 })

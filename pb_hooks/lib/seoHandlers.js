@@ -243,7 +243,7 @@ function handleProductDetailRoute(e, deps = {}) {
             const description =
                 product.getString("description") ||
                 `${name} — handcrafted greeting card printed on 100% recycled cotton paper stock.`;
-            const images = seo.parseProductImages(product.get("images"));
+            const images = seo.parseProductImages(product.get("images"), product.id);
             const primaryImage = images[0] || seo.DEFAULT_IMAGE;
 
             const minPrice = seo.getMinVariantPrice(product.id);

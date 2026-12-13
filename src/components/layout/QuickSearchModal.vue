@@ -39,7 +39,7 @@
           @click="$emit('close')"
           class="flex items-center gap-3 p-2 rounded-xl hover:bg-base-200/70 transition-colors"
         >
-          <img :src="card.primaryImage" :alt="card.name" class="w-11 h-14 object-cover rounded-lg border border-stone-200/60 dark:border-stone-700 flex-shrink-0" />
+          <img :src="card.primaryImage" :alt="card.name" class="w-11 h-14 object-cover rounded-lg border border-stone-200/60 dark:border-stone-700 flex-shrink-0" @error="handleProductImageError" />
           <div class="flex-1 min-w-0">
             <p class="font-serif font-bold text-sm text-base-content truncate">{{ card.name }}</p>
             <p class="text-[11px] text-base-content/60 truncate">{{ card.categoryName }}</p>
@@ -61,6 +61,7 @@ import { useRouter } from 'vue-router'
 import { Search } from 'lucide-vue-next'
 import { getProducts } from '../../services/catalogService'
 import { formatPrice } from '../../utils/formatters'
+import { handleProductImageError } from '../../utils/productImage'
 
 const props = defineProps({
   isOpen: {

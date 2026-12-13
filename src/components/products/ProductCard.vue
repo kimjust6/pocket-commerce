@@ -4,10 +4,11 @@
     <div class="relative overflow-hidden aspect-[4/5] bg-base-200 p-3">
       <router-link :to="`/shop/card/${product.slug}`" class="block w-full h-full overflow-hidden rounded-xl shadow-xs">
         <img
-          :src="product.primaryImage || '/card-birthday.webp'"
+          :src="previewImage"
           :alt="product.name"
           class="w-full h-full object-cover group-hover:scale-[1.04] group-hover:-rotate-1 transition-transform duration-500"
           loading="lazy"
+          @error="handlePreviewError"
         />
       </router-link>
 
@@ -75,10 +76,11 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useCartStore } from '../../stores/cart'
 import { useToastStore } from '../../stores/toast'
 import { formatPrice } from '../../utils/formatters'
+import { MISSING_IMAGE_URL, handleProductImageError } from '../../utils/productImage'
 
 const props = defineProps({
   product: {
@@ -89,6 +91,33 @@ const props = defineProps({
 
 const cartStore = useCartStore()
 const toastStore = useToastStore()
+
+const imageIndex = ref(0)
+
+const candidateImages = computed(() => {
+  const list = Array.isArray(props.product.images)
+    ? props.product.images.filter(Boolean)
+    : []
+  if (list.length > 0) return list
+  return props.product.primaryImage ? [props.product.primaryImage] : []
+})
+
+watch(candidateImages, () => {
+  imageIndex.value = 0
+})
+
+const previewImage = computed(() => {
+  return candidateImages.value[imageIndex.value] || MISSING_IMAGE_URL
+})
+
+function handlePreviewError(event) {
+  if (imageIndex.value < candidateImages.value.length - 1) {
+    imageIndex.value += 1
+    return
+  }
+  imageIndex.value = candidateImages.value.length
+  handleProductImageError(event)
+}
 
 const variantLabel = computed(() => {
   const count = props.product.variants?.length || 0

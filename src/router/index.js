@@ -71,6 +71,49 @@ const routes = [
     meta: { requiresAuth: true, title: 'Profile Settings', robots: 'noindex, nofollow' },
   },
   {
+    path: '/admin',
+    component: () => import('../views/admin/AdminLayout.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true, robots: 'noindex, nofollow' },
+    children: [
+      {
+        path: '',
+        name: 'admin-dashboard',
+        component: () => import('../views/admin/AdminDashboardView.vue'),
+        meta: { title: 'Admin Dashboard', robots: 'noindex, nofollow' },
+      },
+      {
+        path: 'products',
+        name: 'admin-products',
+        component: () => import('../views/admin/AdminProductsView.vue'),
+        meta: { title: 'Manage Products | Admin', robots: 'noindex, nofollow' },
+      },
+      {
+        path: 'orders',
+        name: 'admin-orders',
+        component: () => import('../views/admin/AdminOrdersView.vue'),
+        meta: { title: 'Manage Orders | Admin', robots: 'noindex, nofollow' },
+      },
+      {
+        path: 'categories',
+        name: 'admin-categories',
+        component: () => import('../views/admin/AdminCategoriesView.vue'),
+        meta: { title: 'Manage Categories | Admin', robots: 'noindex, nofollow' },
+      },
+      {
+        path: 'coupons',
+        name: 'admin-coupons',
+        component: () => import('../views/admin/AdminCouponsView.vue'),
+        meta: { title: 'Manage Coupons | Admin', robots: 'noindex, nofollow' },
+      },
+      {
+        path: 'customers',
+        name: 'admin-customers',
+        component: () => import('../views/admin/AdminCustomersView.vue'),
+        meta: { title: 'Manage Customers | Admin', robots: 'noindex, nofollow' },
+      },
+    ],
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('../views/LoginView.vue'),
@@ -101,10 +144,13 @@ export const router = createRouter({
   },
 })
 
-// Route navigation guard for authenticated routes
+// Route navigation guard for authenticated and admin routes
 router.beforeEach((to) => {
   if (to.meta.requiresAuth && !pb.authStore.isValid) {
     return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.requiresAdmin && pb.authStore.model?.role !== 'admin') {
+    return { name: 'home' }
   }
   return true
 })

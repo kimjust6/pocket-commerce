@@ -14,6 +14,7 @@ export const useAuthStore = defineStore('auth', () => {
   const token = ref(pb.authStore.token)
 
   const isAuthenticated = computed(() => !!user.value && pb.authStore.isValid)
+  const isAdmin = computed(() => isAuthenticated.value && user.value?.role === 'admin')
 
   const avatarUrl = computed(() => {
     if (!user.value) return ''
@@ -70,6 +71,7 @@ export const useAuthStore = defineStore('auth', () => {
     user,
     token,
     isAuthenticated,
+    isAdmin,
     avatarUrl,
     login,
     loginWithProvider,

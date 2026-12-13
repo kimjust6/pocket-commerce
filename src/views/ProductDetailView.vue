@@ -29,6 +29,7 @@
                 :src="selectedImage || product.primaryImage"
                 :alt="product.name"
                 class="w-full h-full object-cover transition-all duration-300"
+                @error="handleProductImageError"
               />
             </div>
 
@@ -44,7 +45,7 @@
                 ]"
                 :aria-label="`Thumbnail ${idx + 1}`"
               >
-                <img :src="img" :alt="product.name" class="w-full h-full object-cover" />
+                <img :src="img" :alt="product.name" class="w-full h-full object-cover" @error="handleProductImageError" />
               </button>
             </div>
           </div>
@@ -205,6 +206,7 @@ import { Mail, Leaf, Ruler } from 'lucide-vue-next'
 import { useCartStore } from '../stores/cart'
 import { useToastStore } from '../stores/toast'
 import { formatPrice } from '../utils/formatters'
+import { handleProductImageError } from '../utils/productImage'
 import { useProductDetail } from '../composables/useProductDetail'
 import ReviewCard from '../components/products/ReviewCard.vue'
 import ReviewModal from '../components/products/ReviewModal.vue'

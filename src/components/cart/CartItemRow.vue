@@ -9,6 +9,7 @@
       :alt="item.name"
       class="w-16 h-16 object-cover rounded-lg bg-base-100 flex-shrink-0 border border-stone-200/60 dark:border-stone-800"
       loading="lazy"
+      @error="handleProductImageError"
     />
     <div class="flex-1 min-w-0">
       <router-link
@@ -43,7 +44,7 @@
     class="flex items-center gap-3 py-2 border-b border-stone-200/60 dark:border-stone-800"
   >
     <div class="relative w-14 h-14 rounded-lg bg-base-100 overflow-hidden flex-shrink-0 border border-stone-200/60 dark:border-stone-800">
-      <img :src="item.image" :alt="item.name" class="w-full h-full object-cover" loading="lazy" />
+      <img :src="item.image" :alt="item.name" class="w-full h-full object-cover" loading="lazy" @error="handleProductImageError" />
       <span class="absolute top-0 right-0 badge badge-primary badge-xs font-bold text-[9px]">
         {{ item.quantity }}
       </span>
@@ -68,6 +69,7 @@
         :alt="item.name"
         class="w-20 h-20 object-cover rounded-xl bg-base-200 flex-shrink-0 border border-stone-200/60 dark:border-stone-800"
         loading="lazy"
+        @error="handleProductImageError"
       />
       <div class="min-w-0 flex-1">
         <router-link
@@ -111,6 +113,7 @@
 
 <script setup>
 import { formatPrice } from '../../utils/formatters'
+import { handleProductImageError } from '../../utils/productImage'
 import QuantitySelector from '../ui/QuantitySelector.vue'
 
 defineProps({

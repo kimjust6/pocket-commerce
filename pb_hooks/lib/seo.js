@@ -2,6 +2,7 @@ const SITE_NAME = "Pocket Commerce";
 const DEFAULT_DESCRIPTION =
     "Explore our collection of funny, thoughtful, and custom-illustrated cards printed locally on 100% recycled paper stock.";
 const DEFAULT_IMAGE = "/og-image.webp";
+const DEFAULT_PRODUCT_IMAGE = "/card-birthday.webp";
 
 function escapeHtml(str) {
     return String(str || "")
@@ -200,8 +201,8 @@ function renderProductListHtml(products, minPricesByProduct) {
             const slug = p.getString("slug");
             const name = p.getString("name");
             const desc = p.getString("description") || "";
-            const images = parseProductImages(p.get("images"));
-            const img = images[0] || DEFAULT_IMAGE;
+            const images = parseProductImages(p.get("images"), p.id, DEFAULT_PRODUCT_IMAGE);
+            const img = images[0] || DEFAULT_PRODUCT_IMAGE;
             const rawPrice = priceMap[p.id] !== undefined ? priceMap[p.id] : 4.99;
             const price = Number(rawPrice).toFixed(2);
             return (
@@ -219,17 +220,43 @@ function renderProductListHtml(products, minPricesByProduct) {
     return `<section>${items}</section>`;
 }
 
-function parseProductImages(raw) {
-    if (Array.isArray(raw)) return raw;
-    if (typeof raw === "string" && raw) {
+function resolveProductImage(img, productId) {
+    const clean = String(img || "").replace(/"/g, "").trim();
+    if (!clean) return "";
+    if (
+        clean.indexOf("http://") === 0 ||
+        clean.indexOf("https://") === 0 ||
+        clean.charAt(0) === "/"
+    ) {
+        return clean;
+    }
+    return productId ? `/api/files/products/${productId}/${clean}` : clean;
+}
+
+function parseProductImages(raw, productId, fallbackImage) {
+    const fallback = fallbackImage || DEFAULT_IMAGE;
+    let list = [];
+    if (Array.isArray(raw)) {
+        list = raw;
+    } else if (raw && typeof raw === "object" && typeof raw.length === "number") {
+        for (let i = 0; i < raw.length; i++) {
+            list.push(raw[i]);
+        }
+    } else if (typeof raw === "string" && raw) {
         try {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) return parsed;
+            list = Array.isArray(parsed) ? parsed : [raw];
         } catch (_) {
-            return [raw];
+            list = [raw];
         }
     }
-    return [DEFAULT_IMAGE];
+
+    const resolved = [];
+    for (let i = 0; i < list.length; i++) {
+        const url = resolveProductImage(list[i], productId);
+        if (url) resolved.push(url);
+    }
+    return resolved.length > 0 ? resolved : [fallback];
 }
 
 const NO_INDEX_TITLES = {
@@ -335,7 +362,7 @@ function serializeProductCards(products, categories, minPricesByProduct) {
     });
 
     return list.map((p) => {
-        const images = parseProductImages(p.get("images"));
+        const images = parseProductImages(p.get("images"), p.id, DEFAULT_PRODUCT_IMAGE);
         const catId = p.getString("category");
         const cat = catById[catId];
         const price = priceMap[p.id] !== undefined ? priceMap[p.id] : 4.99;
@@ -349,7 +376,7 @@ function serializeProductCards(products, categories, minPricesByProduct) {
             categoryName: cat ? cat.getString("name") : "Greetings",
             categorySlug: cat ? cat.getString("slug") : "birthday",
             images,
-            primaryImage: images[0] || DEFAULT_IMAGE,
+            primaryImage: images[0] || DEFAULT_PRODUCT_IMAGE,
             price,
             compareAtPrice: 0,
             variants: [],
