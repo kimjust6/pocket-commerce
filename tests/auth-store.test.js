@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
+import { handleAvatarError, DEFAULT_AVATAR_URL } from '../src/utils/avatar.js'
 
 const mockPb = {
   authStore: {
@@ -47,11 +48,29 @@ describe('Auth Store', () => {
 
     auth.user = { id: 'u1', username: 'alice', avatar: '' }
     mockPb.authStore.isValid = true
-    expect(auth.avatarUrl).toBe('https://api.dicebear.com/7.x/bottts/svg?seed=alice')
+    expect(auth.avatarUrl).toBe('/default-avatar.svg')
 
     auth.user = { id: 'u1', username: 'alice', avatar: 'pic.png' }
     expect(auth.avatarUrl).toBe('/files/u1/pic.png')
     expect(mockGetFileUrl).toHaveBeenCalledWith(auth.user, 'pic.png')
+
+    mockGetFileUrl.mockReturnValueOnce('')
+    auth.user = { id: 'u1', username: 'alice', avatar: 'broken.png' }
+    expect(auth.avatarUrl).toBe('/default-avatar.svg')
+  })
+
+  it('replaces broken avatar images with default cute fallback without looping', () => {
+    const img = {
+      src: '/api/files/users/u1/missing.png',
+      getAttribute: () => '/api/files/users/u1/missing.png',
+    }
+    handleAvatarError({ target: img })
+    expect(img.src).toBe(DEFAULT_AVATAR_URL)
+
+    // Second error when already on fallback should not overwrite
+    img.getAttribute = () => DEFAULT_AVATAR_URL
+    handleAvatarError({ target: img })
+    expect(img.src).toBe(DEFAULT_AVATAR_URL)
   })
 
   it('logs in with password and updates user/token', async () => {

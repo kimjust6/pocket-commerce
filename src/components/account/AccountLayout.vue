@@ -9,7 +9,7 @@
           <div class="flex items-center gap-4">
             <div class="avatar">
               <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full ring-2 ring-primary/30 bg-base-100">
-                <img :src="authStore.avatarUrl" :alt="authStore.user?.username || 'User'" />
+                <img :src="authStore.avatarUrl" :alt="authStore.user?.username || 'User'" @error="handleAvatarError" />
               </div>
             </div>
             <div class="space-y-0.5">
@@ -63,6 +63,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { LayoutDashboard, LogOut, MapPin, User } from 'lucide-vue-next'
 import { useAuthStore } from '../../stores/auth'
 import { useToastStore } from '../../stores/toast'
+import { handleAvatarError } from '../../utils/avatar'
 import Breadcrumbs from '../ui/Breadcrumbs.vue'
 
 defineProps({

@@ -7,7 +7,7 @@
     <div class="flex items-center gap-6">
       <div class="avatar">
         <div class="w-20 h-20 rounded-full ring-2 ring-primary/40 bg-base-100 overflow-hidden">
-          <img :src="avatarPreview || authStore.avatarUrl" :alt="authStore.user?.username || 'User'" />
+          <img :src="avatarPreview || authStore.avatarUrl" :alt="authStore.user?.username || 'User'" @error="handleAvatarError" />
         </div>
       </div>
 
@@ -71,6 +71,7 @@
 import { ref } from 'vue'
 import { useAuthStore } from '../../stores/auth'
 import { useToastStore } from '../../stores/toast'
+import { handleAvatarError } from '../../utils/avatar'
 
 const authStore = useAuthStore()
 const toastStore = useToastStore()

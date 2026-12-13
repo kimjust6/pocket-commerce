@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { pb, getFileUrl } from '../services/pbClient'
+import { DEFAULT_AVATAR_URL } from '../utils/avatar'
 import {
   loginWithPassword,
   loginWithOAuth2,
@@ -17,9 +18,10 @@ export const useAuthStore = defineStore('auth', () => {
   const avatarUrl = computed(() => {
     if (!user.value) return ''
     if (user.value.avatar) {
-      return getFileUrl(user.value, user.value.avatar)
+      const url = getFileUrl(user.value, user.value.avatar)
+      if (url) return url
     }
-    return `https://api.dicebear.com/7.x/bottts/svg?seed=${user.value.username || user.value.id}`
+    return DEFAULT_AVATAR_URL
   })
 
   // Listen to PocketBase auth state changes

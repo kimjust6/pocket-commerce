@@ -127,7 +127,7 @@
           <div v-if="authStore.isAuthenticated" class="dropdown dropdown-end">
             <button tabindex="0" class="btn btn-ghost btn-circle btn-sm avatar">
               <div class="w-8 rounded-full ring-2 ring-primary/30">
-                <img :src="authStore.avatarUrl" :alt="authStore.user?.username || 'User'" />
+                <img :src="authStore.avatarUrl" :alt="authStore.user?.username || 'User'" @error="handleAvatarError" />
               </div>
             </button>
             <ul
@@ -171,6 +171,7 @@ import { useAuthStore } from '../../stores/auth'
 import { useCartStore } from '../../stores/cart'
 import { useThemeStore } from '../../stores/theme'
 import { useToastStore } from '../../stores/toast'
+import { handleAvatarError } from '../../utils/avatar'
 import QuickSearchModal from './QuickSearchModal.vue'
 
 const router = useRouter()
