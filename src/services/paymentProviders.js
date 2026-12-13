@@ -28,7 +28,7 @@ export const PAYMENT_PROVIDERS = {
     value: 'banano',
     label: 'Banano Crypto',
     icon: Coins,
-    iconClass: 'text-amber-500',
+    iconClass: 'text-amber-700 dark:text-amber-400',
     infoComponent: BananoPaymentInfo,
     async processOrder({ order, cartStore, toastStore, router }) {
       cartStore.clearCart()

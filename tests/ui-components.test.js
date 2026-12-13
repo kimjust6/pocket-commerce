@@ -12,8 +12,8 @@ describe('RatingStars', () => {
     const buttons = wrapper.findAll('button')
     expect(buttons).toHaveLength(5)
     // 3.6 rounds to 4 active stars
-    expect(buttons[3].classes()).toContain('text-amber-500')
-    expect(buttons[4].classes()).not.toContain('text-amber-500')
+    expect(buttons[3].classes()).toContain('text-amber-600')
+    expect(buttons[4].classes()).not.toContain('text-amber-600')
     expect(buttons[0].classes()).toContain('text-2xl')
     expect(wrapper.text()).toContain('3.6')
   })

@@ -13,7 +13,7 @@
                 He<span class="italic text-primary">y</span>
               </span>
             </span>
-            <span class="text-[11px] font-sans font-bold uppercase tracking-[0.2em] text-base-content/60 mt-1">
+            <span class="text-[11px] font-sans font-bold uppercase tracking-[0.2em] text-base-content/70 mt-1">
               Card Shop
             </span>
           </router-link>
@@ -83,7 +83,7 @@
       </div>
 
       <!-- Bottom Bar -->
-      <div class="border-t border-stone-200/80 dark:border-stone-800 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-base-content/60 font-medium">
+      <div class="border-t border-stone-200/80 dark:border-stone-800 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-base-content/70 font-medium">
         <p>© {{ new Date().getFullYear() }} Pocket Commerce. All rights reserved. Self-hosted on PocketBase.</p>
         <div class="flex items-center gap-6">
           <router-link to="/shop" class="hover:underline">Catalog</router-link>
@@ -101,7 +101,7 @@ import { Mail, Leaf, Truck } from 'lucide-vue-next'
 import { CATEGORY_LINKS } from '../../constants/navigation'
 
 const brandBadges = [
-  { label: '100% Recycled Paper', icon: Leaf, iconClass: 'text-emerald-500' },
+  { label: '100% Recycled Paper', icon: Leaf, iconClass: 'text-secondary' },
   { label: 'Fast Shipping', icon: Truck, iconClass: 'text-primary' },
 ]
 

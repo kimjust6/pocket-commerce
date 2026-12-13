@@ -49,7 +49,7 @@
             :value="authStore.user?.email"
             disabled
             type="email"
-            class="input input-sm input-bordered w-full rounded-xl text-xs opacity-60 bg-base-200 cursor-not-allowed"
+            class="input input-sm input-bordered w-full rounded-xl text-xs text-base-content/70 bg-base-200 cursor-not-allowed"
           />
         </div>
       </div>

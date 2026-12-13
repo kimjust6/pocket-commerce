@@ -15,7 +15,7 @@
       <p class="text-xs text-base-content/70 mt-1 leading-relaxed">{{ review.body }}</p>
     </div>
 
-    <div class="flex items-center justify-between text-[11px] text-base-content/50 pt-2 border-t border-stone-100 dark:border-stone-800">
+    <div class="flex items-center justify-between text-[11px] text-base-content/70 pt-2 border-t border-stone-100 dark:border-stone-800">
       <span class="font-semibold">{{ review.expand?.user?.username || review.expand?.user?.name || 'Verified Customer' }}</span>
       <span>{{ formatDate(review.created) }}</span>
     </div>

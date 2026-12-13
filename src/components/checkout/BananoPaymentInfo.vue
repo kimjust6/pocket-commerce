@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl space-y-2 text-xs">
+  <div class="p-4 bg-amber-500/10 border border-amber-600/25 dark:border-amber-400/25 rounded-2xl space-y-2 text-xs">
     <p class="font-bold text-base-content">Instant & Feeless Banano Payment</p>
     <p class="text-base-content/70">
       Send <span class="font-bold text-primary">{{ (total * 250).toFixed(0) }} BAN</span> to our merchant address.

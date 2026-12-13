@@ -10,13 +10,13 @@
       :class="[
         sizeClass,
         interactive ? 'hover:scale-125' : '',
-        star <= Math.round(rating) ? 'text-amber-500' : 'text-slate-300 dark:text-slate-700'
+        star <= Math.round(rating) ? 'text-amber-600 dark:text-amber-400' : 'text-stone-300 dark:text-stone-600'
       ]"
       :aria-label="`${star} star rating`"
     >
       ★
     </button>
-    <span v-if="showScore" class="text-xs font-bold text-amber-500 ml-1">
+    <span v-if="showScore" class="text-xs font-bold text-amber-700 dark:text-amber-400 ml-1">
       {{ Number(rating).toFixed(1) }}
     </span>
   </div>

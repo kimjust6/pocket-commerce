@@ -31,7 +31,7 @@
     <!-- Card Content -->
     <div class="p-4 pt-2 flex flex-col flex-1 justify-between gap-3">
       <div class="space-y-1.5">
-        <div class="flex items-center justify-between text-[11px] text-base-content/60 font-medium">
+        <div class="flex items-center justify-between text-[11px] text-base-content/70 font-medium">
           <span>{{ variantLabel }}</span>
           <span class="text-secondary font-semibold">300gsm Recycled</span>
         </div>
@@ -56,7 +56,7 @@
           </span>
           <span
             v-if="product.compareAtPrice && product.compareAtPrice > product.price"
-            class="text-xs text-base-content/40 line-through font-medium"
+            class="text-xs text-base-content/65 line-through font-medium"
           >
             {{ formatPrice(product.compareAtPrice) }}
           </span>

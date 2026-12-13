@@ -10,7 +10,7 @@
 
     <div class="relative z-10 w-full max-w-lg bg-base-100 border border-stone-200/80 dark:border-stone-800 rounded-2xl shadow-2xl overflow-hidden">
       <form @submit.prevent="submitFullSearch" class="flex items-center gap-3 px-4 py-3 border-b border-stone-200/70 dark:border-stone-800">
-        <Search class="w-4 h-4 text-base-content/50 flex-shrink-0" />
+        <Search class="w-4 h-4 text-base-content/65 flex-shrink-0" />
         <input
           ref="inputRef"
           v-model="query"
@@ -47,7 +47,7 @@
           <span class="text-xs font-extrabold text-primary">{{ formatPrice(card.price) }}</span>
         </router-link>
 
-        <div v-if="!query.trim()" class="py-6 text-center text-xs text-base-content/55">
+        <div v-if="!query.trim()" class="py-6 text-center text-xs text-base-content/70">
           Type to preview cards, or press Enter to browse all results.
         </div>
       </div>

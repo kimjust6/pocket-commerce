@@ -46,7 +46,7 @@
       <div class="bg-base-100 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs">
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-base-content/50 flex items-center gap-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-base-content/70 flex items-center gap-1.5">
               <User class="w-3.5 h-3.5 text-primary" />
               Profile
             </span>
@@ -67,7 +67,7 @@
       <div class="bg-base-100 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs">
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-base-content/50 flex items-center gap-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-base-content/70 flex items-center gap-1.5">
               <MapPin class="w-3.5 h-3.5 text-primary" />
               Default Address
             </span>
@@ -98,7 +98,7 @@
       <div class="bg-base-100 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs">
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-base-content/50 flex items-center gap-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-base-content/70 flex items-center gap-1.5">
               <Package class="w-3.5 h-3.5 text-primary" />
               Orders
             </span>

@@ -22,7 +22,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-stone-100 dark:border-stone-800 text-xs">
           <div class="space-y-0.5">
             <span class="font-mono font-bold text-base-content">Order #{{ order.id }}</span>
-            <span class="text-base-content/50 block">{{ formatDate(order.created) }}</span>
+            <span class="text-base-content/70 block">{{ formatDate(order.created) }}</span>
           </div>
           <div class="flex items-center gap-3">
             <span :class="['badge badge-outline font-bold text-[10px] uppercase', statusBadgeClass(order.status)]">
@@ -38,7 +38,7 @@
           <div>
             <span class="font-bold text-base-content">Shipping to:</span> {{ order.shipping_address }}
           </div>
-          <span v-if="order.payment_method" class="text-[11px] font-semibold uppercase tracking-wide text-base-content/50">
+          <span v-if="order.payment_method" class="text-[11px] font-semibold uppercase tracking-wide text-base-content/70">
             Paid via {{ order.payment_method }}
           </span>
         </div>

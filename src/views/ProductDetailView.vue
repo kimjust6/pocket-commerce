@@ -73,7 +73,7 @@
               </span>
               <span
                 v-if="product.compareAtPrice && product.compareAtPrice > currentPrice"
-                class="text-base text-base-content/40 line-through font-semibold"
+                class="text-base text-base-content/65 line-through font-semibold"
               >
                 {{ formatPrice(product.compareAtPrice) }}
               </span>
@@ -138,7 +138,7 @@
 
             <div class="p-5 bg-base-200/50 rounded-2xl border border-stone-200/80 dark:border-stone-800 space-y-3 text-xs">
               <div class="flex items-center gap-3">
-                <Leaf class="w-4 h-4 text-emerald-500 flex-shrink-0" />
+                <Leaf class="w-4 h-4 text-secondary flex-shrink-0" />
                 <div>
                   <span class="font-bold text-base-content">Eco-Friendly Cardstock:</span>
                   <span class="text-base-content/70 ml-1">Printed on 300gsm 100% post-consumer recycled paper.</span>

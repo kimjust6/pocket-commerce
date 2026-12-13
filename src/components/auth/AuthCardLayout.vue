@@ -7,7 +7,7 @@
             <component :is="icon" class="w-7 h-7" />
           </div>
           <h1 class="font-serif text-2xl font-bold text-base-content tracking-tight">{{ title }}</h1>
-          <p class="text-xs text-base-content/60">{{ subtitle }}</p>
+          <p class="text-xs text-base-content/70">{{ subtitle }}</p>
         </div>
 
         <div v-if="errorMessage" class="alert alert-error text-xs rounded-xl font-bold">
@@ -23,11 +23,11 @@
           @error="(msg) => $emit('googleError', msg)"
         />
 
-        <div class="divider text-xs font-medium text-base-content/40 my-1">OR</div>
+        <div class="divider text-xs font-medium text-base-content/65 my-1">OR</div>
 
         <slot />
 
-        <div class="border-t border-stone-200 dark:border-stone-800 pt-4 text-center text-xs text-base-content/60">
+        <div class="border-t border-stone-200 dark:border-stone-800 pt-4 text-center text-xs text-base-content/70">
           <slot name="footer" />
         </div>
       </div>

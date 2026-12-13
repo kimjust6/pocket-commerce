@@ -30,7 +30,7 @@
             </div>
 
             <!-- Studio Spec Strip -->
-            <div class="pt-4 flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-2 text-xs font-semibold text-base-content/60">
+            <div class="pt-4 flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-2 text-xs font-semibold text-base-content/70">
               <span>300gsm Recycled Stock</span>
               <span>•</span>
               <span>Kraft Envelope Included</span>
@@ -99,7 +99,7 @@
             <h2 class="font-serif text-3xl sm:text-4xl font-bold text-base-content tracking-tight">
               Best Sellers
             </h2>
-            <p class="text-xs text-base-content/60 mt-1">Our most-sent handcrafted greeting cards</p>
+            <p class="text-xs text-base-content/70 mt-1">Our most-sent handcrafted greeting cards</p>
           </div>
           <router-link to="/shop" class="text-xs font-bold text-primary hover:underline flex items-center gap-1">
             View All Cards →
@@ -128,7 +128,7 @@
       <div class="container mx-auto px-4 md:px-8 max-w-7xl">
         <div class="mb-10">
           <h2 class="font-serif text-3xl sm:text-4xl font-bold text-base-content tracking-tight">Shop by Occasion</h2>
-          <p class="text-xs text-base-content/60 mt-1">Browse cards tailored to every moment</p>
+          <p class="text-xs text-base-content/70 mt-1">Browse cards tailored to every moment</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">

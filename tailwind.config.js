@@ -18,11 +18,11 @@ export default {
             {
                 light: {
                     "color-scheme": "light",
-                    "primary": "#c84b31",           // Terracotta Vermilion
+                    "primary": "#b83c23",           // Deep Terracotta Vermilion (AA+ on base-100/200)
                     "primary-content": "#ffffff",
                     "secondary": "#2d6a4f",         // Studio Sage
                     "secondary-content": "#ffffff",
-                    "accent": "#c58940",            // Warm Kraft Gold
+                    "accent": "#945f1f",            // Warm Kraft Bronze (AA+ with white & on base-100/200)
                     "accent-content": "#ffffff",
                     "neutral": "#1c1917",           // Charcoal Ink
                     "neutral-content": "#faf7f2",
@@ -30,10 +30,14 @@ export default {
                     "base-200": "#f2ece1",          // Soft Cream Stock
                     "base-300": "#e6dfd3",          // Paper Border Tint
                     "base-content": "#1c1917",      // Espresso Ink
-                    "info": "#3b82f6",
+                    "info": "#1d4ed8",
+                    "info-content": "#ffffff",
                     "success": "#2d6a4f",
-                    "warning": "#d97706",
+                    "success-content": "#ffffff",
+                    "warning": "#9a4508",
+                    "warning-content": "#ffffff",
                     "error": "#be123c",
+                    "error-content": "#ffffff",
                     "--rounded-box": "1.25rem",
                     "--rounded-btn": "0.75rem",
                     "--rounded-badge": "9999px",
@@ -57,9 +61,13 @@ export default {
                     "base-300": "#292524",          // Elevated Stone
                     "base-content": "#f5f0e6",      // Warm Bone Text
                     "info": "#38bdf8",
+                    "info-content": "#0c0a09",
                     "success": "#52b788",
+                    "success-content": "#0b1912",
                     "warning": "#fbbf24",
+                    "warning-content": "#141210",
                     "error": "#fb7185",
+                    "error-content": "#141210",
                     "--rounded-box": "1.25rem",
                     "--rounded-btn": "0.75rem",
                     "--rounded-badge": "9999px",
