@@ -30,6 +30,15 @@
   .serif-font {
     font-family: 'Libre Baskerville', serif;
   }
+
+  :focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px oklch(var(--b1)), 0 0 0 4px oklch(var(--p) / 0.45);
+  }
 }
 
 @layer components {
@@ -57,5 +66,38 @@
 
   .store-badge {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide uppercase;
+  }
+
+  /* Replace DaisyUI's solid focus outlines with a soft primary ring */
+  .btn:focus-visible,
+  .input:focus,
+  .input:focus-within,
+  .select:focus,
+  .textarea:focus,
+  .file-input:focus,
+  .checkbox:focus-visible,
+  .radio:focus-visible,
+  .toggle:focus-visible,
+  .range:focus-visible,
+  .tab:focus-visible {
+    outline: none;
+  }
+
+  .input:focus,
+  .input:focus-within,
+  .select:focus,
+  .textarea:focus,
+  .file-input:focus {
+    border-color: oklch(var(--p) / 0.65);
+    box-shadow: 0 0 0 3px oklch(var(--p) / 0.2);
+  }
+
+  .btn:focus-visible,
+  .checkbox:focus-visible,
+  .radio:focus-visible,
+  .toggle:focus-visible,
+  .range:focus-visible,
+  .tab:focus-visible {
+    box-shadow: 0 0 0 2px oklch(var(--b1)), 0 0 0 4px oklch(var(--p) / 0.45);
   }
 }

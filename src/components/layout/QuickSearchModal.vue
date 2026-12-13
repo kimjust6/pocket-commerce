@@ -16,7 +16,7 @@
           v-model="query"
           type="text"
           placeholder="Search greeting cards by name or occasion..."
-          class="w-full bg-transparent text-sm text-base-content focus:outline-none"
+          class="w-full bg-transparent text-sm text-base-content focus:outline-none focus-visible:shadow-none"
         />
         <button type="button" @click="$emit('close')" class="btn btn-ghost btn-xs rounded-lg text-xs">
           Esc

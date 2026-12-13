@@ -6,7 +6,7 @@
       type="button"
       :disabled="!interactive"
       @click="interactive && $emit('update:modelValue', star)"
-      class="transition-transform duration-150 focus:outline-hidden"
+      class="transition-transform duration-150 rounded-sm"
       :class="[
         sizeClass,
         interactive ? 'hover:scale-125' : '',
