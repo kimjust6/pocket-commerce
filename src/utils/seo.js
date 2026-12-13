@@ -36,6 +36,7 @@ export function buildProductJsonLd(product, origin) {
       url,
       priceCurrency: 'USD',
       price: Number(product.price || 4.99).toFixed(2),
+      itemCondition: 'https://schema.org/NewCondition',
       availability: 'https://schema.org/InStock',
     },
   }
@@ -71,6 +72,7 @@ export function updateSeoMeta({
   title,
   description = DEFAULT_DESCRIPTION,
   image = DEFAULT_IMAGE,
+  imageAlt,
   type = 'website',
   robots = 'index, follow',
   canonicalPath,
@@ -83,6 +85,7 @@ export function updateSeoMeta({
   const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/'
   const canonicalUrl = resolveAbsoluteUrl(canonicalPath || currentPath, origin)
   const imageUrl = resolveAbsoluteUrl(image, origin)
+  const resolvedImageAlt = imageAlt || fullTitle
 
   document.title = fullTitle
   setMetaTag('name', 'description', description)
@@ -90,16 +93,19 @@ export function updateSeoMeta({
   setCanonicalLink(canonicalUrl)
 
   setMetaTag('property', 'og:site_name', SITE_NAME)
+  setMetaTag('property', 'og:locale', 'en_US')
   setMetaTag('property', 'og:type', type)
   setMetaTag('property', 'og:title', fullTitle)
   setMetaTag('property', 'og:description', description)
   setMetaTag('property', 'og:url', canonicalUrl)
   setMetaTag('property', 'og:image', imageUrl)
+  setMetaTag('property', 'og:image:alt', resolvedImageAlt)
 
   setMetaTag('name', 'twitter:card', 'summary_large_image')
   setMetaTag('name', 'twitter:title', fullTitle)
   setMetaTag('name', 'twitter:description', description)
   setMetaTag('name', 'twitter:image', imageUrl)
+  setMetaTag('name', 'twitter:image:alt', resolvedImageAlt)
 
   setJsonLd(jsonLd)
 }

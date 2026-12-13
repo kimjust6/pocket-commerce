@@ -88,6 +88,7 @@ function renderSeoHtml(originOrEvent, hooksDir, opts) {
     const type = opts.type || "website";
     const canonicalUrl = resolveUrl(opts.canonicalPath || "/", origin);
     const imageUrl = resolveUrl(opts.image || DEFAULT_IMAGE, origin);
+    const imageAlt = opts.imageAlt || fullTitle;
 
     const headTags = [
         `<title>${escapeHtml(fullTitle)}</title>`,
@@ -95,15 +96,18 @@ function renderSeoHtml(originOrEvent, hooksDir, opts) {
         `<meta name="robots" content="${escapeHtml(robots)}" />`,
         `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
         `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
+        `<meta property="og:locale" content="en_US" />`,
         `<meta property="og:type" content="${escapeHtml(type)}" />`,
         `<meta property="og:title" content="${escapeHtml(fullTitle)}" />`,
         `<meta property="og:description" content="${escapeHtml(description)}" />`,
         `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
         `<meta property="og:image" content="${escapeHtml(imageUrl)}" />`,
+        `<meta property="og:image:alt" content="${escapeHtml(imageAlt)}" />`,
         `<meta name="twitter:card" content="summary_large_image" />`,
         `<meta name="twitter:title" content="${escapeHtml(fullTitle)}" />`,
         `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
         `<meta name="twitter:image" content="${escapeHtml(imageUrl)}" />`,
+        `<meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}" />`,
     ];
 
     if (opts.jsonLd) {
@@ -266,6 +270,7 @@ function buildProductSchema({ product, name, description, primaryImage, minPrice
             url: resolveUrl(canonicalPath, origin),
             priceCurrency: "USD",
             price: Number(minPrice !== null ? minPrice : 4.99).toFixed(2),
+            itemCondition: "https://schema.org/NewCondition",
             availability: "https://schema.org/InStock",
         },
     };

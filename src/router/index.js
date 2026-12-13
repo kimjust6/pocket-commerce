@@ -109,11 +109,15 @@ router.afterEach((to) => {
     ? buildWebsiteJsonLd(window.location.origin)
     : null
 
+  const canonicalPath = to.name === 'shop' && to.query?.category
+    ? `/shop?category=${encodeURIComponent(String(to.query.category))}`
+    : to.path
+
   updateSeoMeta({
     title: to.meta.title,
     description: to.meta.description,
     robots: to.meta.robots || 'index, follow',
-    canonicalPath: to.path,
+    canonicalPath,
     jsonLd,
   })
 })

@@ -39,6 +39,10 @@ function handleRobotsTxt(e, deps = {}) {
         "Disallow: /profile",
         "Disallow: /checkout",
         "Disallow: /cart",
+        "Disallow: /login",
+        "Disallow: /register",
+        "Disallow: /_",
+        "Disallow: /api/",
         `Sitemap: ${origin}/sitemap.xml`,
         "",
     ].join("\n");

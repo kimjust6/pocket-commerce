@@ -54,10 +54,14 @@ function makeMockSeo() {
 }
 
 describe('pb_hooks/lib/seoHandlers.js', () => {
-  it('renders robots.txt with sitemap URL', () => {
+  it('renders robots.txt with sitemap URL and disallowed private/admin routes', () => {
     const res = seoHandlers.handleRobotsTxt(makeEvent(), { seo: makeMockSeo() })
     expect(res.status).toBe(200)
     expect(res.headers['Content-Type']).toBe('text/plain; charset=utf-8')
+    expect(res.body).toContain('Disallow: /login')
+    expect(res.body).toContain('Disallow: /register')
+    expect(res.body).toContain('Disallow: /_')
+    expect(res.body).toContain('Disallow: /api/')
     expect(res.body).toContain('Sitemap: https://store.example.com/sitemap.xml')
   })
 
