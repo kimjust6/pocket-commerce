@@ -31,26 +31,29 @@
       </div>
 
       <!-- Active Filters Pills -->
-      <div v-if="selectedCategory || searchQuery || minPrice || maxPrice" class="flex flex-wrap items-center gap-2 mb-6">
-        <span class="text-xs font-bold text-base-content/60">Active Filters:</span>
-        <span v-if="selectedCategory" class="badge badge-primary gap-1 text-xs py-2">
-          Category: {{ selectedCategory }}
-          <button @click="setCategory(null)">✕</button>
-        </span>
-        <span v-if="searchQuery" class="badge badge-primary gap-1 text-xs py-2">
-          Search: "{{ searchQuery }}"
-          <button @click="searchQuery = ''; fetchData()">✕</button>
-        </span>
-        <span v-if="minPrice || maxPrice" class="badge badge-primary gap-1 text-xs py-2">
-          Price: ${{ minPrice || 0 }} - ${{ maxPrice || 'max' }}
-          <button @click="minPrice = null; maxPrice = null; fetchData()">✕</button>
-        </span>
-        <button
-          @click="clearAllFilters"
-          class="text-xs text-error font-bold hover:underline ml-2"
-        >
-          Clear All
-        </button>
+      <div class="flex flex-wrap items-center gap-2 mb-6">
+        <template v-if="selectedCategory || searchQuery || minPrice || maxPrice">
+          <span class="text-xs font-bold text-base-content/60">Active Filters:</span>
+          <span v-if="selectedCategory" class="badge badge-primary gap-1 text-xs py-2">
+            Category: {{ selectedCategory }}
+            <button @click="setCategory(null)">✕</button>
+          </span>
+          <span v-if="searchQuery" class="badge badge-primary gap-1 text-xs py-2">
+            Search: "{{ searchQuery }}"
+            <button @click="searchQuery = ''; fetchData()">✕</button>
+          </span>
+          <span v-if="minPrice || maxPrice" class="badge badge-primary gap-1 text-xs py-2">
+            Price: ${{ minPrice || 0 }} - ${{ maxPrice || 'max' }}
+            <button @click="minPrice = null; maxPrice = null; fetchData()">✕</button>
+          </span>
+          <button
+            @click="clearAllFilters"
+            class="text-xs text-error font-bold hover:underline ml-2"
+          >
+            Clear All
+          </button>
+        </template>
+        <span v-else class="badge gap-1 text-xs py-2 invisible" aria-hidden="true">&nbsp;</span>
       </div>
 
       <!-- Main Layout: Sidebar Filters + Products Grid -->

@@ -47,7 +47,7 @@ describe('pb_hooks/lib/seo.js', () => {
     expect(seo.parseProductImages(null)).toEqual([seo.DEFAULT_IMAGE])
   })
 
-  it('derives origin from APP_URL or forwarded headers', () => {
+  it('derives origin from APP_URL, forwarded headers, or request.host', () => {
     setupGlobals({ APP_URL: 'https://cards.example.com/' })
     expect(seo.getOrigin({ requestInfo: () => ({ headers: {} }), request: {} })).toBe(
       'https://cards.example.com'
@@ -61,6 +61,34 @@ describe('pb_hooks/lib/seo.js', () => {
       request: { tls: false },
     })
     expect(origin).toBe('https://proxy.example.com')
+
+    const reqHostOrigin = seo.getOrigin({
+      requestInfo: () => ({ headers: {} }),
+      request: { host: 'store.jkim.win', tls: false },
+    })
+    expect(reqHostOrigin).toBe('https://store.jkim.win')
+
+    const localOrigin = seo.getOrigin({
+      requestInfo: () => ({ headers: {} }),
+      request: { host: 'localhost:8090', tls: false },
+    })
+    expect(localOrigin).toBe('http://localhost:8090')
+  })
+
+  it('falls back to alternative pb_public/index.html paths if hooksDir/../pb_public is missing', () => {
+    global.$os.getwd = vi.fn(() => '/srv/app')
+    global.$os.readFile = vi.fn((p) => {
+      if (p === '/srv/app/pb_public/index.html') {
+        return '<html><head><title>Old</title></head><body><div id="app"></div></body></html>'
+      }
+      throw new Error(`open ${p}: no such file or directory`)
+    })
+
+    const html = seo.renderSeoHtml('https://store.jkim.win', '/other/hooks', {
+      title: 'Home',
+      canonicalPath: '/',
+    })
+    expect(html).toContain('<title>Home | Pocket Commerce</title>')
   })
 
   it('injects SEO tags, escapes JSON-LD script breakouts, and populates #app bodyHtml', () => {

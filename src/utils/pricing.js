@@ -1,32 +1,19 @@
-export const SHIPPING_CONFIG = {
-  freeThreshold: 35,
-  standardRate: 4.99,
-  taxRate: 0.08,
-}
+import pricingConfig from '../../pb_hooks/lib/pricing.config.json'
 
-export const COUPONS = {
-  POCKET10: {
-    code: 'POCKET10',
-    type: 'percent',
-    discount: 10,
-    freeShipping: false,
-    message: '10% discount applied!',
-  },
-  FREESHIP: {
-    code: 'FREESHIP',
-    type: 'free_shipping',
-    discount: 0,
-    freeShipping: true,
-    message: 'Free shipping promo activated!',
-  },
-  WELCOME20: {
-    code: 'WELCOME20',
-    type: 'percent',
-    discount: 20,
-    freeShipping: false,
-    message: '20% Welcome discount applied!',
-  },
-}
+export const SHIPPING_CONFIG = pricingConfig.shipping
+
+export const COUPONS = Object.fromEntries(
+  Object.entries(pricingConfig.coupons).map(([code, cfg]) => [
+    code,
+    {
+      code: cfg.code || code,
+      type: cfg.type,
+      discount: cfg.type === 'percent' ? Number(cfg.value || 0) : 0,
+      freeShipping: Boolean(cfg.freeShipping || cfg.type === 'free_shipping'),
+      message: cfg.message || '',
+    },
+  ])
+)
 
 export function validateCoupon(code) {
   const cleanCode = (code || '').trim().toUpperCase()

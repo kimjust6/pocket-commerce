@@ -16,10 +16,25 @@ function getOrigin(e) {
     const envUrl = $os.getenv("APP_URL");
     if (envUrl) return String(envUrl).replace(/\/+$/, "");
 
-    const info = e.requestInfo();
+    const info = typeof e?.requestInfo === "function" ? e.requestInfo() : null;
     const headers = info && info.headers ? info.headers : {};
-    const proto = headers["x-forwarded-proto"] || headers["X-Forwarded-Proto"] || (e.request.tls ? "https" : "http");
-    const host = headers["x-forwarded-host"] || headers["host"] || headers["Host"] || "localhost:8090";
+    const reqHost = e && e.request && e.request.host ? String(e.request.host) : "";
+    const host =
+        headers["x-forwarded-host"] ||
+        headers["X-Forwarded-Host"] ||
+        headers["host"] ||
+        headers["Host"] ||
+        reqHost ||
+        "localhost:8090";
+
+    let proto =
+        headers["x-forwarded-proto"] ||
+        headers["X-Forwarded-Proto"] ||
+        (e && e.request && e.request.url && e.request.url.scheme ? String(e.request.url.scheme) : "") ||
+        (e && e.request && e.request.tls ? "https" : "");
+    if (!proto) {
+        proto = /^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(host) ? "http" : "https";
+    }
     return `${proto}://${host}`.replace(/\/+$/, "");
 }
 
@@ -31,8 +46,28 @@ function resolveUrl(pathOrUrl, origin) {
 }
 
 function loadIndexTemplate(hooksDir) {
-    const indexPath = $filepath.join(hooksDir, "..", "pb_public", "index.html");
-    return toString($os.readFile(indexPath));
+    const candidates = [];
+    if (hooksDir) {
+        candidates.push($filepath.join(hooksDir, "..", "pb_public", "index.html"));
+    }
+    if (typeof $os !== "undefined" && typeof $os.getwd === "function") {
+        try {
+            candidates.push($filepath.join($os.getwd(), "pb_public", "index.html"));
+        } catch (_) {}
+    }
+    candidates.push("pb_public/index.html");
+    candidates.push("/pb_public/index.html");
+
+    let lastErr = null;
+    for (let i = 0; i < candidates.length; i++) {
+        try {
+            const content = toString($os.readFile(candidates[i]));
+            if (content) return content;
+        } catch (err) {
+            lastErr = err;
+        }
+    }
+    throw lastErr || new Error("Unable to locate pb_public/index.html");
 }
 
 function stripDefaultSeoTags(html) {

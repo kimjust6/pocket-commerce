@@ -84,10 +84,13 @@ export const useCatalogStore = defineStore('catalog', () => {
     activeListController = controller
 
     try {
-      const result = await getProducts(options)
+      const result = await getProducts(options, { signal: controller.signal })
       if (controller.signal.aborted) return null
       setBoundedCache(listCache, key, result, MAX_LIST_CACHE)
       return result
+    } catch (err) {
+      if (controller.signal.aborted || err?.name === 'AbortError' || err?.isAbort) return null
+      throw err
     } finally {
       if (activeListController === controller) {
         activeListController = null
@@ -107,7 +110,7 @@ export const useCatalogStore = defineStore('catalog', () => {
     activeProductController = controller
 
     try {
-      const product = await getProduct(slugOrId)
+      const product = await getProduct(slugOrId, { signal: controller.signal })
       if (controller.signal.aborted) return null
       if (product) {
         setBoundedCache(productCache, slugOrId, product, MAX_PRODUCT_CACHE)
@@ -116,6 +119,9 @@ export const useCatalogStore = defineStore('catalog', () => {
         }
       }
       return product
+    } catch (err) {
+      if (controller.signal.aborted || err?.name === 'AbortError' || err?.isAbort) return null
+      throw err
     } finally {
       if (activeProductController === controller) {
         activeProductController = null

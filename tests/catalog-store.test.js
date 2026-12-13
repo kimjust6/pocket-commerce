@@ -97,4 +97,23 @@ describe('Catalog Store', () => {
     expect(mockGetCategories).not.toHaveBeenCalled()
     expect(mockGetProducts).not.toHaveBeenCalled()
   })
+
+  it('forwards AbortController.signal to getProducts and aborts superseded requests', async () => {
+    let firstSignal
+    mockGetProducts
+      .mockImplementationOnce((_opts, reqOpts) => {
+        firstSignal = reqOpts.signal
+        return new Promise((resolve) => setTimeout(() => resolve({ items: [{ id: 'stale' }] }), 20))
+      })
+      .mockResolvedValueOnce({ items: [{ id: 'fresh' }] })
+
+    const store = useCatalogStore()
+    const p1 = store.fetchProducts({ categorySlug: 'birthday', page: 1 })
+    const p2 = store.fetchProducts({ categorySlug: 'animals', page: 1 })
+
+    const [r1, r2] = await Promise.all([p1, p2])
+    expect(firstSignal.aborted).toBe(true)
+    expect(r1).toBeNull()
+    expect(r2).toEqual({ items: [{ id: 'fresh' }] })
+  })
 })

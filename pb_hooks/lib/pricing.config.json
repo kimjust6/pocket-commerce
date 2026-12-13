@@ -1,0 +1,30 @@
+{
+  "shipping": {
+    "freeThreshold": 35,
+    "standardRate": 4.99,
+    "taxRate": 0.08
+  },
+  "coupons": {
+    "POCKET10": {
+      "code": "POCKET10",
+      "type": "percent",
+      "value": 10,
+      "freeShipping": false,
+      "message": "10% discount applied!"
+    },
+    "WELCOME20": {
+      "code": "WELCOME20",
+      "type": "percent",
+      "value": 20,
+      "freeShipping": false,
+      "message": "20% Welcome discount applied!"
+    },
+    "FREESHIP": {
+      "code": "FREESHIP",
+      "type": "free_shipping",
+      "value": 0,
+      "freeShipping": true,
+      "message": "Free shipping promo activated!"
+    }
+  }
+}

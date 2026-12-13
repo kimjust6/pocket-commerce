@@ -1,14 +1,16 @@
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const cwd = process.cwd()
+const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 
 function run(command, args) {
     execFileSync(command, args, { cwd, stdio: 'inherit' })
 }
 
 function getPackagePaths(npmArgs) {
-    const output = execFileSync('npm', npmArgs, { cwd, encoding: 'utf8' })
+    const output = execFileSync(npmCmd, npmArgs, { cwd, encoding: 'utf8' })
     return new Set(
         output
             .trim()
@@ -35,10 +37,9 @@ export function getProdSyncArgs() {
     }
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
 
 if (isMain) {
-    const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm'
     run(process.execPath, ['scripts/patch-phio.mjs'])
     run(npmCmd, ['run', 'build'])
 
@@ -49,10 +50,10 @@ if (isMain) {
         './node_modules/tsx/dist/cli.mjs',
         './node_modules/phio/src/cli.ts',
         'deploy',
+        ...extraArgs,
         '-i',
         include.join(','),
         '-e',
         exclude.join(','),
-        ...extraArgs,
     ])
 }

@@ -3,17 +3,10 @@
  * CommonJS only.
  */
 
-const SHIPPING_CONFIG = {
-    freeThreshold: 35,
-    standardRate: 4.99,
-    taxRate: 0.08,
-};
+const pricingConfig = require("./pricing.config.json");
 
-const COUPONS = {
-    POCKET10: { type: "percent", value: 10 },
-    WELCOME20: { type: "percent", value: 20 },
-    FREESHIP: { type: "free_shipping", value: 0 },
-};
+const SHIPPING_CONFIG = pricingConfig.shipping;
+const COUPONS = pricingConfig.coupons;
 
 function calculateOrderTotals(items, couponCode) {
     const rawSubtotal = (items || []).reduce(

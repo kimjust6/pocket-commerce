@@ -70,7 +70,7 @@ export async function getCategories() {
   })
 }
 
-export async function getProducts(options = {}) {
+export async function getProducts(options = {}, requestOptions = {}) {
   const {
     categorySlug = null,
     search = '',
@@ -80,16 +80,22 @@ export async function getProducts(options = {}) {
     page = 1,
     perPage = 30,
   } = options
+  const signal = requestOptions?.signal || options?.signal
+  const fetchOpts = signal ? { signal } : {}
 
   const filterParts = ["status = 'active'"]
 
   if (categorySlug) {
     try {
-      const cat = await pb.collection('categories').getFirstListItem(pb.filter('slug = {:slug}', { slug: categorySlug }))
+      const cat = await pb.collection('categories').getFirstListItem(
+        pb.filter('slug = {:slug}', { slug: categorySlug }),
+        fetchOpts
+      )
       if (cat) {
         filterParts.push(pb.filter('category = {:catId}', { catId: cat.id }))
       }
-    } catch {
+    } catch (err) {
+      if (err?.name === 'AbortError' || err?.isAbort) throw err
       // ignore if category not found
     }
   }
@@ -104,6 +110,7 @@ export async function getProducts(options = {}) {
     filter,
     sort,
     expand: 'category',
+    ...fetchOpts,
   })
 
   const productIds = result.items.map((p) => p.id)
@@ -115,6 +122,7 @@ export async function getProducts(options = {}) {
         .join(' || ')
       const variants = await pb.collection('product_variants').getFullList({
         filter: variantsFilter,
+        ...fetchOpts,
       })
       variants.forEach((v) => {
         if (!variantsByProduct[v.product]) {
@@ -123,6 +131,7 @@ export async function getProducts(options = {}) {
         variantsByProduct[v.product].push(v)
       })
     } catch (vErr) {
+      if (vErr?.name === 'AbortError' || vErr?.isAbort) throw vErr
       console.warn('Variants fetch warning:', vErr)
     }
   }
@@ -143,16 +152,22 @@ export async function getProducts(options = {}) {
   }
 }
 
-export async function getProduct(slugOrId) {
+export async function getProduct(slugOrId, requestOptions = {}) {
+  const signal = requestOptions?.signal
+  const fetchOpts = signal ? { signal } : {}
+
   try {
     let product
     try {
       product = await pb.collection('products').getFirstListItem(pb.filter('slug = {:slug}', { slug: slugOrId }), {
         expand: 'category',
+        ...fetchOpts,
       })
-    } catch {
+    } catch (err) {
+      if (err?.name === 'AbortError' || err?.isAbort) throw err
       product = await pb.collection('products').getOne(slugOrId, {
         expand: 'category',
+        ...fetchOpts,
       })
     }
 
@@ -160,6 +175,7 @@ export async function getProduct(slugOrId) {
 
     const variants = await pb.collection('product_variants').getFullList({
       filter: pb.filter('product = {:productId}', { productId: product.id }),
+      ...fetchOpts,
     })
 
     let reviews = []
@@ -168,11 +184,15 @@ export async function getProduct(slugOrId) {
         filter: pb.filter('product = {:productId}', { productId: product.id }),
         expand: 'user',
         sort: '-id',
+        ...fetchOpts,
       })
-    } catch {}
+    } catch (err) {
+      if (err?.name === 'AbortError' || err?.isAbort) throw err
+    }
 
     return normalizeProduct(product, variants, reviews)
   } catch (err) {
+    if (err?.name === 'AbortError' || err?.isAbort) throw err
     console.error('Error getting product details:', err)
     return null
   }

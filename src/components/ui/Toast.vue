@@ -1,5 +1,5 @@
 <template>
-  <div class="toast toast-bottom toast-end z-50 p-4">
+  <div class="toast toast-bottom toast-start fixed bottom-4 left-4 right-auto z-50 p-0 max-w-sm whitespace-normal">
     <transition-group
       enter-active-class="transition duration-300 ease-out transform"
       enter-from-class="opacity-0 translate-y-4 scale-95"
