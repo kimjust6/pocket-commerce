@@ -8,7 +8,7 @@
         "dev:pb": "pocketbase serve --dir=pb_data --dev",
         "build": "node -e \"require('fs').rmSync('pb_public/assets', { recursive: true, force: true })\" && vite build",
         "start": "pocketbase serve --dir=pb_data --dev",
-        "push": "node scripts/patch-phio.mjs && npm run build && node ./node_modules/tsx/dist/cli.mjs ./node_modules/phio/src/cli.ts deploy",
+        "push": "node scripts/push.mjs",
         "postinstall": "node scripts/patch-phio.mjs",
         "login": "node ./node_modules/tsx/dist/cli.mjs ./node_modules/phio/src/cli.ts login",
         "update": "pocketbase update",
@@ -70,8 +70,12 @@
         "vue-router": "^5.5.0"
     },
     "overrides": {
-        "minimatch": "^10.0.1",
-        "brace-expansion": "^5.0.8"
+        "minimatch": "^11.0.13",
+        "brace-expansion": "^5.1.4",
+        "postcss-selector-parser": "^6.1.6",
+        "glob": "^14.0.9",
+        "basic-ftp": "^6.2.6",
+        "cross-spawn": "^7.1.2"
     },
     "files": [
         "pb_hooks",

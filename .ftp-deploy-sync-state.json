@@ -1,13 +1,13 @@
 {
     "description": "DO NOT DELETE THIS FILE. This file is used to keep track of which files have been synced in the most recent deployment. If you delete this file a resync will need to be done (which can take a while) - read more: https://github.com/SamKirkland/FTP-Deploy-Action",
     "version": "1.0.0",
-    "generatedTime": 1795574909791,
+    "generatedTime": 1797179806192,
     "data": [
         {
             "type": "file",
             "name": "package.json",
-            "size": 2713,
-            "hash": "e40e447c064da263f23cac827e822ef347e5179cdb0b82d89631337dfe489e11"
+            "size": 2753,
+            "hash": "f849856568155441cec89cb885cb9a598e15728ad2960c8992ae99b3a19f1624"
         },
         {
             "type": "folder",
@@ -240,6 +240,12 @@
             "name": "pb_public/assets/AccountView-BEOVIa4N.js",
             "size": 10025,
             "hash": "7728b61436fec326399f75cc8ec016a9cf7388deb68cec71769a3ce2b1eaa32d"
+        },
+        {
+            "type": "file",
+            "name": "pb_migrations/1795000000_set_logs_retention_30.js",
+            "size": 549,
+            "hash": "433642185dbbef3824765038b3be19c7cc2f62ffe69706fb87ab009e3ab0b26f"
         },
         {
             "type": "file",
