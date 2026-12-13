@@ -3,6 +3,16 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    font-size: 106.25%;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      font-size: 110%;
+    }
+  }
+
   body {
     font-family: 'Inter', sans-serif;
   }

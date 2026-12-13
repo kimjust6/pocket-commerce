@@ -55,7 +55,6 @@ describe('AccountView missing account info handling', () => {
           'router-link': { template: '<a :href="to"><slot /></a>', props: ['to'] },
           Breadcrumbs: true,
           OrderHistoryList: true,
-          SavedAddressesPanel: true,
         },
       },
     })
@@ -84,7 +83,6 @@ describe('AccountView missing account info handling', () => {
           'router-link': { template: '<a><slot /></a>', props: ['to'] },
           Breadcrumbs: true,
           OrderHistoryList: true,
-          SavedAddressesPanel: true,
         },
       },
     })
@@ -93,5 +91,31 @@ describe('AccountView missing account info handling', () => {
 
     expect(wrapper.text()).toContain('Could not load your account details. Please try again.')
     errorSpy.mockRestore()
+  })
+
+  it('shows Order History without a duplicate Saved Addresses tab on /account', async () => {
+    mockGetUserOrders.mockResolvedValueOnce([])
+    mockGetUserAddresses.mockResolvedValueOnce([
+      { id: 'a1', name: 'Alice', street: '1 Main', city: 'Toronto', state: 'ON', zip: 'M5V 1A1', is_default: true },
+    ])
+
+    const authStore = useAuthStore()
+    authStore.user = { id: 'u1', email: 'alice@example.com', name: 'Alice' }
+
+    const wrapper = mount(AccountView, {
+      global: {
+        stubs: {
+          'router-link': { template: '<a :href="to"><slot /></a>', props: ['to'] },
+          Breadcrumbs: true,
+          OrderHistoryList: true,
+        },
+      },
+    })
+
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Shipping Addresses')
+    expect(wrapper.text()).toContain('Order History')
+    expect(wrapper.text()).not.toContain('Saved Addresses')
   })
 })

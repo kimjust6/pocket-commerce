@@ -3,7 +3,7 @@
     <div class="container mx-auto px-4 md:px-8 max-w-7xl">
       <div class="navbar min-h-[4rem] px-0 gap-2">
         <!-- Mobile hamburger -->
-        <div class="navbar-start lg:w-auto">
+        <div class="navbar-start w-auto lg:w-auto">
           <div class="dropdown lg:hidden">
             <button
               tabindex="0"
@@ -38,7 +38,7 @@
         </div>
 
         <!-- Desktop Navigation Links -->
-        <div class="navbar-center hidden lg:flex items-center gap-6">
+        <div class="navbar-center hidden lg:flex items-center gap-6 translate-y-1">
           <router-link to="/shop" class="text-sm font-bold text-base-content/80 hover:text-primary transition-colors">
             All Cards
           </router-link>

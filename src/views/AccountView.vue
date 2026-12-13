@@ -119,38 +119,17 @@
       </div>
     </div>
 
-    <!-- Tabbed Details Section -->
+    <!-- Order History Section -->
     <div class="space-y-6">
-      <div class="flex gap-2 border-b border-stone-200 dark:border-stone-800">
-        <button
-          v-for="tab in tabs"
-          :key="tab.id"
-          type="button"
-          @click="activeTab = tab.id"
-          :class="[
-            'pb-3 px-4 font-bold text-sm border-b-2 transition-all flex items-center gap-2',
-            activeTab === tab.id ? 'border-primary text-primary' : 'border-transparent text-base-content/60 hover:text-base-content'
-          ]"
-        >
-          <component :is="tab.icon" class="w-4 h-4" />
-          <span>{{ tab.label }}</span>
-          <span class="badge badge-sm badge-ghost font-bold">{{ tab.count }}</span>
-        </button>
+      <div class="flex items-center gap-2 pb-3 border-b border-stone-200 dark:border-stone-800">
+        <Package class="w-4 h-4 text-primary" />
+        <h2 class="font-bold text-sm text-base-content">Order History</h2>
+        <span class="badge badge-sm badge-ghost font-bold">{{ orders.length }}</span>
       </div>
 
       <OrderHistoryList
-        v-if="activeTab === 'orders'"
         :orders="orders"
         :loading="loadingOrders"
-      />
-
-      <SavedAddressesPanel
-        v-if="activeTab === 'addresses'"
-        :addresses="addresses"
-        :loading="loadingAddresses"
-        :setting-default-id="settingDefaultId"
-        @delete="handleDeleteAddress"
-        @set-default="handleSetDefaultAddress"
       />
     </div>
   </AccountLayout>
@@ -160,19 +139,15 @@
 import { ref, computed, onMounted } from 'vue'
 import { AlertCircle, MapPin, Package, User } from 'lucide-vue-next'
 import { useAuthStore } from '../stores/auth'
-import { useToastStore } from '../stores/toast'
 import { getUserOrders } from '../services/orderService'
 import { useAddresses, isMissingDbError } from '../composables/useAddresses'
 import { formatPrice } from '../utils/formatters'
 import { DEFAULT_COUNTRY, formatAddressCityLine } from '../utils/address'
 import AccountLayout from '../components/account/AccountLayout.vue'
 import OrderHistoryList from '../components/account/OrderHistoryList.vue'
-import SavedAddressesPanel from '../components/account/SavedAddressesPanel.vue'
 
 const authStore = useAuthStore()
-const toastStore = useToastStore()
 
-const activeTab = ref('orders')
 const loadingOrders = ref(true)
 const loadError = ref('')
 const orders = ref([])
@@ -181,16 +156,8 @@ const {
   addresses,
   defaultAddress,
   loadingAddresses,
-  settingDefaultId,
   loadAddresses,
-  setDefaultAddress,
-  removeAddress,
 } = useAddresses()
-
-const tabs = computed(() => [
-  { id: 'orders', label: 'Order History', count: orders.value.length, icon: Package },
-  { id: 'addresses', label: 'Saved Addresses', count: addresses.value.length, icon: MapPin },
-])
 
 const missingAccountInfo = computed(
   () => !authStore.user?.name || addresses.value.length === 0
@@ -220,26 +187,6 @@ async function loadData() {
     }
   } finally {
     loadingOrders.value = false
-  }
-}
-
-async function handleSetDefaultAddress(id) {
-  try {
-    await setDefaultAddress(id)
-    toastStore.success('Default shipping address updated.')
-  } catch (e) {
-    console.error('Error setting default address:', e)
-    toastStore.error('Could not update default address.')
-  }
-}
-
-async function handleDeleteAddress(id) {
-  try {
-    await removeAddress(id)
-    toastStore.success('Address deleted.')
-  } catch (e) {
-    console.error('Error deleting address:', e)
-    toastStore.error('Could not delete address.')
   }
 }
 
