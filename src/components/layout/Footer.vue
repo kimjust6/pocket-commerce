@@ -4,11 +4,18 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
         <!-- Brand Summary -->
         <div class="lg:col-span-2 space-y-4">
-          <router-link to="/" class="flex items-center gap-2 text-2xl font-black text-base-content">
-            <span class="p-2 bg-primary text-primary-content rounded-xl shadow-xs flex items-center justify-center">
-              <Mail class="w-5 h-5" />
+          <router-link to="/" class="group inline-flex flex-col items-center text-base-content leading-none">
+            <span class="flex items-center gap-1.5">
+              <span class="p-1 bg-primary text-primary-content rounded-xl shadow-sm ring-1 ring-primary/20 flex items-center justify-center transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3">
+                <Mail class="w-6 h-6" />
+              </span>
+              <span class="text-2xl font-serif font-bold tracking-tight">
+                He<span class="italic text-primary">y</span>
+              </span>
             </span>
-            <span>Pocket<span class="text-primary">Commerce</span></span>
+            <span class="text-[11px] font-sans font-bold uppercase tracking-[0.2em] text-base-content/60 mt-1">
+              Card Shop
+            </span>
           </router-link>
           <p class="text-sm text-base-content/70 max-w-sm leading-relaxed font-medium">
             Handcrafted, thoughtful, and witty greeting cards printed locally on 100% recycled paper stock. Celebrating life's meaningful moments.

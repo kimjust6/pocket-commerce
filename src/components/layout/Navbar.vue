@@ -1,7 +1,17 @@
 <template>
-  <header class="sticky top-0 z-40 bg-base-100/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 transition-colors">
+  <header
+    :class="[
+      'sticky top-0 z-40 bg-base-100/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800 transition-all duration-300',
+      isScrolled ? 'shadow-sm' : '',
+    ]"
+  >
     <div class="container mx-auto px-4 md:px-8 max-w-7xl">
-      <div class="navbar min-h-[4rem] px-0 gap-2">
+      <div
+        :class="[
+          'navbar px-0 gap-2 transition-all duration-300',
+          isScrolled ? 'min-h-[3.75rem] py-0.5' : 'min-h-[5.25rem] sm:min-h-[5.75rem] py-2',
+        ]"
+      >
         <!-- Mobile hamburger -->
         <div class="navbar-start w-auto lg:w-auto">
           <div class="dropdown lg:hidden">
@@ -29,16 +39,33 @@
           </div>
 
           <!-- Brand Logo -->
-          <router-link to="/" class="flex items-center gap-2.5 text-xl sm:text-2xl font-serif font-bold text-base-content tracking-tight">
-            <span class="p-2 bg-primary text-primary-content rounded-xl shadow-xs flex items-center justify-center">
-              <Mail class="w-5 h-5" />
+          <router-link to="/" class="group inline-flex flex-col items-center text-base-content leading-none">
+            <span class="flex items-center gap-1.5">
+              <span class="p-1 bg-primary text-primary-content rounded-xl shadow-sm ring-1 ring-primary/20 flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:-rotate-3">
+                <Mail :class="['transition-all duration-300', isScrolled ? 'w-4 h-4 sm:w-5 sm:h-5' : 'w-5 h-5 sm:w-6 sm:h-6']" />
+              </span>
+              <span
+                :class="[
+                  'font-serif font-bold tracking-tight transition-all duration-300',
+                  isScrolled ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl',
+                ]"
+              >
+                He<span class="italic text-primary">y</span>
+              </span>
             </span>
-            <span>Pocket<span class="italic text-primary">Commerce</span></span>
+            <span
+              :class="[
+                'font-sans font-bold uppercase tracking-[0.2em] text-base-content/60 mt-1 transition-all duration-300',
+                isScrolled ? 'text-[10px]' : 'text-[10px] sm:text-[11px]',
+              ]"
+            >
+              Card Shop
+            </span>
           </router-link>
         </div>
 
         <!-- Desktop Navigation Links -->
-        <div class="navbar-center hidden lg:flex items-center gap-6 translate-y-1">
+        <div class="navbar-center hidden lg:flex items-center gap-6 lg:ml-8 translate-y-1">
           <router-link to="/shop" class="text-sm font-bold text-base-content/80 hover:text-primary transition-colors">
             All Cards
           </router-link>
@@ -154,6 +181,12 @@ const toastStore = useToastStore()
 
 const isSearchOpen = ref(false)
 const isMobileMenuOpen = ref(false)
+const isScrolled = ref(false)
+
+function onScroll() {
+  const y = window.scrollY || 0
+  isScrolled.value = isScrolled.value ? y > 8 : y > 28
+}
 
 function onKeyDown(e) {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -164,8 +197,15 @@ function onKeyDown(e) {
   }
 }
 
-onMounted(() => window.addEventListener('keydown', onKeyDown))
-onUnmounted(() => window.removeEventListener('keydown', onKeyDown))
+onMounted(() => {
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('keydown', onKeyDown)
+})
+onUnmounted(() => {
+  window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('keydown', onKeyDown)
+})
 
 function handleLogout() {
   authStore.logout()

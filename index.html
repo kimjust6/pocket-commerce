@@ -4,6 +4,18 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('pocket_theme') || '';
+          var theme = raw.trim().toLowerCase().replace(/^"|"$/g, '').trim() === 'dark' ? 'dark' : 'light';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          root.style.colorScheme = theme;
+          root.classList.toggle('dark', theme === 'dark');
+        } catch (_) {}
+      })();
+    </script>
     <title>Pocket Commerce | Handcrafted Stationery & Greeting Cards</title>
     <meta name="description" content="Explore our collection of funny, thoughtful, and custom-illustrated cards printed locally on 100% recycled paper stock." />
     <meta name="robots" content="index, follow" />

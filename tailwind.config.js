@@ -17,6 +17,7 @@ export default {
         themes: [
             {
                 light: {
+                    "color-scheme": "light",
                     "primary": "#c84b31",           // Terracotta Vermilion
                     "primary-content": "#ffffff",
                     "secondary": "#2d6a4f",         // Studio Sage
@@ -42,6 +43,7 @@ export default {
                     "--tab-radius": "0.75rem",
                 },
                 dark: {
+                    "color-scheme": "dark",
                     "primary": "#e06d53",           // Warm Coral Terracotta
                     "primary-content": "#141210",
                     "secondary": "#52b788",         // Soft Sage
@@ -67,7 +69,6 @@ export default {
                     "--tab-radius": "0.75rem",
                 },
             },
-            'light', 'dark', 'corporate', 'nord'
         ],
         darkTheme: 'dark',
         base: true,
