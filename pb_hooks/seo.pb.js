@@ -95,7 +95,7 @@ routerAdd("GET", "/{$}", (e) => {
         categories = $app.findRecordsByFilter("categories", "", "name", 50, 0);
     } catch (_) {}
     try {
-        products = $app.findRecordsByFilter("products", "status = 'active'", "-created", 8, 0);
+        products = $app.findRecordsByFilter("products", "status = 'active'", "-id", 8, 0);
     } catch (_) {}
 
     const bodyHtml = seo.buildCatalogBodyHtml({
@@ -160,8 +160,8 @@ routerAdd("GET", "/shop", (e) => {
 
     try {
         products = filterParams
-            ? $app.findRecordsByFilter("products", filter, "-created", 60, 0, filterParams)
-            : $app.findRecordsByFilter("products", filter, "-created", 60, 0);
+            ? $app.findRecordsByFilter("products", filter, "-id", 60, 0, filterParams)
+            : $app.findRecordsByFilter("products", filter, "-id", 60, 0);
     } catch (_) {}
 
     const bodyHtml = seo.buildCatalogBodyHtml({ categories, title, description, products });
@@ -173,7 +173,7 @@ routerAdd("GET", "/shop", (e) => {
             search: "",
             minPrice: null,
             maxPrice: null,
-            sort: "-created",
+            sort: "-id",
             perPage: 50,
         },
         categories: seo.serializeCategories(categories),

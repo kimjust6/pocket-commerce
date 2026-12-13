@@ -76,7 +76,7 @@ export async function getProducts(options = {}) {
     search = '',
     minPrice = null,
     maxPrice = null,
-    sort = '-created',
+    sort = '-id',
     page = 1,
     perPage = 30,
   } = options
@@ -167,7 +167,7 @@ export async function getProduct(slugOrId) {
       reviews = await pb.collection('reviews').getFullList({
         filter: pb.filter('product = {:productId}', { productId: product.id }),
         expand: 'user',
-        sort: '-created',
+        sort: '-id',
       })
     } catch {}
 

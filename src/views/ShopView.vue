@@ -184,7 +184,7 @@ const {
 } = useProductFilters()
 
 const sortOptions = [
-  { value: '-created', label: 'Newest' },
+  { value: '-id', label: 'Newest' },
   { value: 'name', label: 'Name: A to Z' },
   { value: '-name', label: 'Name: Z to A' },
 ]

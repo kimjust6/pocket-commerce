@@ -42,7 +42,7 @@
   }
 
   .store-card {
-    @apply bg-base-100 border border-stone-200/80 dark:border-stone-800 rounded-2xl shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col;
+    @apply bg-base-100 border border-stone-200/80 dark:border-stone-800 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col;
   }
 
   .store-badge {

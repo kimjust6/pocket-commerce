@@ -9,14 +9,14 @@ export function useProductFilters() {
   const searchQuery = ref(route.query.search || '')
   const minPrice = ref(route.query.minPrice || null)
   const maxPrice = ref(route.query.maxPrice || null)
-  const selectedSort = ref(route.query.sort || '-created')
+  const selectedSort = ref(route.query.sort || '-id')
 
   function syncFromQuery(query = {}) {
     selectedCategory.value = query.category || null
     searchQuery.value = query.search || ''
     minPrice.value = query.minPrice || null
     maxPrice.value = query.maxPrice || null
-    selectedSort.value = query.sort || '-created'
+    selectedSort.value = query.sort || '-id'
   }
 
   function setCategory(catSlug) {
@@ -35,7 +35,7 @@ export function useProductFilters() {
     searchQuery.value = ''
     minPrice.value = null
     maxPrice.value = null
-    selectedSort.value = '-created'
+    selectedSort.value = '-id'
     router.push({ path: '/shop' })
   }
 

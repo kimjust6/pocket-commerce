@@ -518,7 +518,7 @@ describe('Security: pb_hooks/seo.pb.js XSS and filter injection', () => {
     expect(global.$app.findRecordsByFilter).toHaveBeenCalledWith(
       'products',
       "status = 'active'",
-      '-created',
+      '-id',
       60,
       0
     )
