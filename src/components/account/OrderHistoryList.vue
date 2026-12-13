@@ -25,7 +25,7 @@
             <span class="text-base-content/50 block">{{ formatDate(order.created) }}</span>
           </div>
           <div class="flex items-center gap-3">
-            <span class="badge badge-info badge-outline font-bold text-[10px] uppercase">
+            <span :class="['badge badge-outline font-bold text-[10px] uppercase', statusBadgeClass(order.status)]">
               {{ order.status || 'Pending' }}
             </span>
             <span class="font-black text-sm text-base-content">
@@ -34,8 +34,13 @@
           </div>
         </div>
 
-        <div class="text-xs text-base-content/70">
-          <span class="font-bold text-base-content">Shipping to:</span> {{ order.shipping_address }}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-base-content/70">
+          <div>
+            <span class="font-bold text-base-content">Shipping to:</span> {{ order.shipping_address }}
+          </div>
+          <span v-if="order.payment_method" class="text-[11px] font-semibold uppercase tracking-wide text-base-content/50">
+            Paid via {{ order.payment_method }}
+          </span>
         </div>
       </div>
     </div>
@@ -45,6 +50,21 @@
 <script setup>
 import { Package } from 'lucide-vue-next'
 import { formatPrice, formatDate } from '../../utils/formatters'
+
+const STATUS_BADGE_MAP = {
+  paid: 'badge-success',
+  completed: 'badge-success',
+  delivered: 'badge-success',
+  shipped: 'badge-info',
+  pending: 'badge-warning',
+  canceled: 'badge-error',
+  cancelled: 'badge-error',
+  failed: 'badge-error',
+}
+
+function statusBadgeClass(status) {
+  return STATUS_BADGE_MAP[String(status || 'pending').toLowerCase()] || 'badge-info'
+}
 
 defineProps({
   orders: {

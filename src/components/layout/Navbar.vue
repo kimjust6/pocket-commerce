@@ -111,6 +111,7 @@
                 Signed in as {{ authStore.user?.username || authStore.user?.email }}
               </li>
               <li><router-link to="/account">My Orders</router-link></li>
+              <li><router-link to="/addresses">Shipping Addresses</router-link></li>
               <li><router-link to="/profile">Profile Settings</router-link></li>
               <li class="border-t border-stone-100 dark:border-stone-800">
                 <button @click="handleLogout" class="text-error font-semibold">Logout</button>

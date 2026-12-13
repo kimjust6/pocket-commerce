@@ -1,57 +1,141 @@
 <template>
-  <div class="py-12 bg-base-100 min-h-screen">
-    <div class="container mx-auto px-4 md:px-8 max-w-7xl">
-      <Breadcrumbs :items="[{ label: 'Home', to: '/' }, { label: 'My Account' }]" />
+  <AccountLayout
+    :title="`Welcome back, ${authStore.user?.name || authStore.user?.username || 'Customer'}!`"
+    :breadcrumbs="[{ label: 'Home', to: '/' }, { label: 'My Account' }]"
+  >
+    <!-- Error / Missing Info Callouts -->
+    <div v-if="loadError" class="alert alert-error text-xs rounded-2xl font-bold flex justify-between items-center">
+      <span>{{ loadError }}</span>
+      <button type="button" @click="loadData" class="btn btn-xs btn-ghost underline">Retry</button>
+    </div>
 
-      <div class="bg-base-200/50 border border-stone-200/80 dark:border-stone-800 rounded-3xl p-6 sm:p-8 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-        <div class="flex items-center gap-4">
-          <div class="avatar">
-            <div class="w-16 rounded-full ring-2 ring-primary/40 bg-base-100">
-              <img :src="authStore.avatarUrl" :alt="authStore.user?.username || 'User'" />
-            </div>
-          </div>
-          <div>
-            <h1 class="text-2xl font-black text-base-content">
-              Welcome back, {{ authStore.user?.name || authStore.user?.username || 'Customer' }}!
-            </h1>
-            <p class="text-xs text-base-content/60 font-medium">
-              {{ authStore.user?.email }}
-            </p>
-          </div>
+    <div
+      v-else-if="!loadingOrders && !loadingAddresses && missingAccountInfo"
+      class="border border-primary/30 bg-primary/5 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+    >
+      <div class="flex items-start gap-3">
+        <AlertCircle class="w-5 h-5 text-primary shrink-0 mt-0.5" />
+        <div class="space-y-0.5">
+          <h2 class="text-sm font-extrabold text-base-content">Complete your account info</h2>
+          <p class="text-xs text-base-content/70">
+            Some of your account details are missing. Add your profile or shipping address for faster checkout.
+          </p>
         </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <router-link
+          v-if="!authStore.user?.name"
+          to="/profile"
+          class="btn btn-primary btn-xs rounded-xl font-bold"
+        >
+          Add Profile Info
+        </router-link>
+        <router-link
+          v-if="addresses.length === 0"
+          to="/addresses"
+          class="btn btn-outline btn-primary btn-xs rounded-xl font-bold"
+        >
+          + Add Shipping Address
+        </router-link>
+      </div>
+    </div>
 
-        <div class="flex items-center gap-3">
-          <router-link to="/profile" class="btn btn-outline btn-sm rounded-xl font-bold text-xs">
-            Edit Profile
-          </router-link>
-          <button
-            type="button"
-            @click="handleLogout"
-            class="btn btn-ghost btn-sm rounded-xl text-error font-bold text-xs"
-          >
-            Sign Out
-          </button>
+    <!-- Account Overview Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- Profile Card -->
+      <div class="bg-base-100 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-base-content/50 flex items-center gap-1.5">
+              <User class="w-3.5 h-3.5 text-primary" />
+              Profile
+            </span>
+            <router-link to="/profile" class="text-xs font-bold text-primary hover:underline">
+              Edit Profile
+            </router-link>
+          </div>
+          <div class="text-xs space-y-0.5">
+            <p class="font-bold text-sm text-base-content">
+              {{ authStore.user?.name || 'Name not set' }}
+            </p>
+            <p class="text-base-content/60 truncate">{{ authStore.user?.email }}</p>
+          </div>
         </div>
       </div>
 
-      <div class="flex gap-2 border-b border-stone-200 dark:border-stone-800 mb-8">
+      <!-- Default Shipping Address Card -->
+      <div class="bg-base-100 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-base-content/50 flex items-center gap-1.5">
+              <MapPin class="w-3.5 h-3.5 text-primary" />
+              Default Address
+            </span>
+            <router-link to="/addresses" class="text-xs font-bold text-primary hover:underline">
+              Manage
+            </router-link>
+          </div>
+          <div v-if="loadingAddresses" class="skeleton h-10 w-full rounded-xl"></div>
+          <div v-else-if="defaultAddress" class="text-xs text-base-content/70 space-y-0.5">
+            <p class="font-bold text-sm text-base-content flex items-center gap-1.5">
+              <span class="truncate">{{ defaultAddress.name || authStore.user?.name || 'Saved Address' }}</span>
+              <span class="badge badge-primary badge-xs font-bold">Default</span>
+            </p>
+            <p class="truncate">{{ defaultAddress.street }}</p>
+            <p class="truncate">{{ formatAddressCityLine(defaultAddress) }}</p>
+            <p class="truncate text-base-content/60">{{ defaultAddress.country || DEFAULT_COUNTRY }}</p>
+          </div>
+          <div v-else class="text-xs text-base-content/60">
+            <p>No shipping address saved yet.</p>
+            <router-link to="/addresses" class="text-primary font-bold hover:underline inline-block mt-1">
+              + Add Shipping Address
+            </router-link>
+          </div>
+        </div>
+      </div>
+
+      <!-- Orders Summary Card -->
+      <div class="bg-base-100 border border-stone-200/80 dark:border-stone-800 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-base-content/50 flex items-center gap-1.5">
+              <Package class="w-3.5 h-3.5 text-primary" />
+              Orders
+            </span>
+            <router-link to="/shop" class="text-xs font-bold text-primary hover:underline">
+              Shop Cards
+            </router-link>
+          </div>
+          <div v-if="loadingOrders" class="skeleton h-10 w-full rounded-xl"></div>
+          <div v-else class="text-xs text-base-content/70 space-y-0.5">
+            <p class="font-black text-xl text-base-content">{{ orders.length }}</p>
+            <p v-if="orders.length > 0">
+              Latest: {{ formatPrice(orders[0].total_amount) }} •
+              <span class="uppercase font-semibold">{{ orders[0].status || 'Pending' }}</span>
+            </p>
+            <p v-else>No orders placed yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabbed Details Section -->
+    <div class="space-y-6">
+      <div class="flex gap-2 border-b border-stone-200 dark:border-stone-800">
         <button
           v-for="tab in tabs"
           :key="tab.id"
           type="button"
           @click="activeTab = tab.id"
           :class="[
-            'pb-3 px-4 font-bold text-sm border-b-2 transition-all',
+            'pb-3 px-4 font-bold text-sm border-b-2 transition-all flex items-center gap-2',
             activeTab === tab.id ? 'border-primary text-primary' : 'border-transparent text-base-content/60 hover:text-base-content'
           ]"
         >
-          {{ tab.label }} ({{ tab.count }})
+          <component :is="tab.icon" class="w-4 h-4" />
+          <span>{{ tab.label }}</span>
+          <span class="badge badge-sm badge-ghost font-bold">{{ tab.count }}</span>
         </button>
-      </div>
-
-      <div v-if="loadError" class="alert alert-error text-xs rounded-xl font-bold mb-6 flex justify-between items-center">
-        <span>{{ loadError }}</span>
-        <button type="button" @click="loadData" class="btn btn-xs btn-ghost underline">Retry</button>
       </div>
 
       <OrderHistoryList
@@ -64,107 +148,27 @@
         v-if="activeTab === 'addresses'"
         :addresses="addresses"
         :loading="loadingAddresses"
-        @open-modal="showAddressModal = true"
+        :setting-default-id="settingDefaultId"
         @delete="handleDeleteAddress"
+        @set-default="handleSetDefaultAddress"
       />
     </div>
-
-    <Modal
-      :is-open="showAddressModal"
-      title="Add Shipping Address"
-      @close="showAddressModal = false"
-    >
-      <form @submit.prevent="saveNewAddress" id="address-form" class="space-y-3">
-        <div>
-          <label class="text-xs font-bold text-base-content block mb-1">Full Name</label>
-          <input
-            v-model="newAddr.name"
-            type="text"
-            required
-            placeholder="Recipient Name"
-            class="input input-sm input-bordered w-full rounded-xl text-xs"
-          />
-        </div>
-
-        <div>
-          <label class="text-xs font-bold text-base-content block mb-1">Street Address</label>
-          <input
-            v-model="newAddr.street"
-            type="text"
-            required
-            placeholder="123 Example Street"
-            class="input input-sm input-bordered w-full rounded-xl text-xs"
-          />
-        </div>
-
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="text-xs font-bold text-base-content block mb-1">City</label>
-            <input
-              v-model="newAddr.city"
-              type="text"
-              required
-              placeholder="City"
-              class="input input-sm input-bordered w-full rounded-xl text-xs"
-            />
-          </div>
-          <div>
-            <label class="text-xs font-bold text-base-content block mb-1">State</label>
-            <input
-              v-model="newAddr.state"
-              type="text"
-              required
-              placeholder="NY"
-              class="input input-sm input-bordered w-full rounded-xl text-xs"
-            />
-          </div>
-          <div>
-            <label class="text-xs font-bold text-base-content block mb-1">ZIP</label>
-            <input
-              v-model="newAddr.zip"
-              type="text"
-              required
-              placeholder="10001"
-              class="input input-sm input-bordered w-full rounded-xl text-xs"
-            />
-          </div>
-        </div>
-      </form>
-
-      <template #actions>
-        <button
-          type="button"
-          @click="showAddressModal = false"
-          class="btn btn-ghost btn-sm rounded-xl font-bold"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          form="address-form"
-          :disabled="savingAddress"
-          class="btn btn-primary btn-sm rounded-xl font-bold"
-        >
-          {{ savingAddress ? 'Saving...' : 'Save Address' }}
-        </button>
-      </template>
-    </Modal>
-  </div>
+  </AccountLayout>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { AlertCircle, MapPin, Package, User } from 'lucide-vue-next'
 import { useAuthStore } from '../stores/auth'
 import { useToastStore } from '../stores/toast'
 import { getUserOrders } from '../services/orderService'
-import { useAddresses } from '../composables/useAddresses'
-import Breadcrumbs from '../components/ui/Breadcrumbs.vue'
-import Modal from '../components/ui/Modal.vue'
+import { useAddresses, isMissingDbError } from '../composables/useAddresses'
+import { formatPrice } from '../utils/formatters'
+import { DEFAULT_COUNTRY, formatAddressCityLine } from '../utils/address'
+import AccountLayout from '../components/account/AccountLayout.vue'
 import OrderHistoryList from '../components/account/OrderHistoryList.vue'
 import SavedAddressesPanel from '../components/account/SavedAddressesPanel.vue'
 
-const router = useRouter()
 const authStore = useAuthStore()
 const toastStore = useToastStore()
 
@@ -175,53 +179,57 @@ const orders = ref([])
 
 const {
   addresses,
+  defaultAddress,
   loadingAddresses,
-  savingAddress,
+  settingDefaultId,
   loadAddresses,
-  addAddress,
+  setDefaultAddress,
   removeAddress,
 } = useAddresses()
 
 const tabs = computed(() => [
-  { id: 'orders', label: 'Order History', count: orders.value.length },
-  { id: 'addresses', label: 'Saved Addresses', count: addresses.value.length },
+  { id: 'orders', label: 'Order History', count: orders.value.length, icon: Package },
+  { id: 'addresses', label: 'Saved Addresses', count: addresses.value.length, icon: MapPin },
 ])
 
-const showAddressModal = ref(false)
-const newAddr = ref({
-  name: '',
-  street: '',
-  city: '',
-  state: '',
-  zip: '',
-})
+const missingAccountInfo = computed(
+  () => !authStore.user?.name || addresses.value.length === 0
+)
 
 async function loadData() {
   loadingOrders.value = true
   loadError.value = ''
   try {
-    const [ordersRes] = await Promise.all([
+    const [ordersResult, addressesResult] = await Promise.allSettled([
       getUserOrders(),
       loadAddresses(),
     ])
-    orders.value = ordersRes
-  } catch (err) {
-    console.error('Account data error:', err)
-    loadError.value = 'Could not load your account details. Please try again.'
+
+    if (ordersResult.status === 'fulfilled') {
+      orders.value = ordersResult.value
+    } else if (isMissingDbError(ordersResult.reason)) {
+      orders.value = []
+    } else {
+      console.error('Orders load error:', ordersResult.reason)
+      loadError.value = 'Could not load your account details. Please try again.'
+    }
+
+    if (addressesResult.status === 'rejected' && !isMissingDbError(addressesResult.reason)) {
+      console.error('Addresses load error:', addressesResult.reason)
+      loadError.value = 'Could not load your account details. Please try again.'
+    }
   } finally {
     loadingOrders.value = false
   }
 }
 
-async function saveNewAddress() {
+async function handleSetDefaultAddress(id) {
   try {
-    await addAddress(newAddr.value)
-    toastStore.success('Address saved!')
-    showAddressModal.value = false
-    newAddr.value = { name: '', street: '', city: '', state: '', zip: '' }
+    await setDefaultAddress(id)
+    toastStore.success('Default shipping address updated.')
   } catch (e) {
-    console.error('Error saving address:', e)
-    toastStore.error('Could not save address.')
+    console.error('Error setting default address:', e)
+    toastStore.error('Could not update default address.')
   }
 }
 
@@ -233,12 +241,6 @@ async function handleDeleteAddress(id) {
     console.error('Error deleting address:', e)
     toastStore.error('Could not delete address.')
   }
-}
-
-function handleLogout() {
-  authStore.logout()
-  toastStore.show('Signed out successfully.')
-  router.push('/')
 }
 
 onMounted(() => {

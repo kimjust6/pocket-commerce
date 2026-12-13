@@ -59,6 +59,12 @@ const routes = [
     meta: { requiresAuth: true, title: 'My Account', robots: 'noindex, nofollow' },
   },
   {
+    path: '/addresses',
+    name: 'addresses',
+    component: () => import('../views/AddressesView.vue'),
+    meta: { requiresAuth: true, title: 'Shipping Addresses', robots: 'noindex, nofollow' },
+  },
+  {
     path: '/profile',
     name: 'profile',
     component: () => import('../views/ProfileView.vue'),

@@ -6,6 +6,7 @@ import { useToastStore } from '../stores/toast'
 import { createOrder } from '../services/orderService'
 import { PAYMENT_PROVIDERS } from '../services/paymentProviders'
 import { useAddresses } from './useAddresses'
+import { DEFAULT_COUNTRY, formatShippingAddress } from '../utils/address'
 
 export function useCheckout({ redirect = (url) => { window.location.href = url } } = {}) {
   const router = useRouter()
@@ -13,7 +14,14 @@ export function useCheckout({ redirect = (url) => { window.location.href = url }
   const cartStore = useCartStore()
   const toastStore = useToastStore()
 
-  const { addresses: savedAddresses, loadAddresses, addAddress } = useAddresses()
+  const {
+    addresses: savedAddresses,
+    loadingAddresses,
+    savingAddress,
+    loadAddresses,
+    addAddress,
+  } = useAddresses()
+  const selectedAddressId = ref(null)
   const paymentMethod = ref('stripe')
   const processingOrder = ref(false)
   const errorMessage = ref('')
@@ -25,6 +33,7 @@ export function useCheckout({ redirect = (url) => { window.location.href = url }
   const form = ref({
     email: authStore.user?.email || '',
     fullName: authStore.user?.name || '',
+    country: DEFAULT_COUNTRY,
     street: '',
     city: '',
     state: '',
@@ -33,14 +42,40 @@ export function useCheckout({ redirect = (url) => { window.location.href = url }
   })
 
   function selectSavedAddress(addressId) {
+    if (!addressId) {
+      selectedAddressId.value = null
+      return
+    }
     const selected = savedAddresses.value.find((a) => a.id === addressId)
     if (selected) {
+      selectedAddressId.value = selected.id
       form.value.fullName = selected.name || form.value.fullName
+      form.value.country = selected.country || DEFAULT_COUNTRY
       form.value.street = selected.street || ''
       form.value.city = selected.city || ''
       form.value.state = selected.state || ''
       form.value.zip = selected.zip || ''
+      form.value.saveAddress = false
     }
+  }
+
+  function clearSelectedAddress() {
+    selectedAddressId.value = null
+    form.value.fullName = authStore.user?.name || ''
+    form.value.country = DEFAULT_COUNTRY
+    form.value.street = ''
+    form.value.city = ''
+    form.value.state = ''
+    form.value.zip = ''
+  }
+
+  async function saveNewAddress(addressData) {
+    const created = await addAddress(addressData)
+    const targetId = created?.id || savedAddresses.value[0]?.id
+    if (targetId) {
+      selectSavedAddress(targetId)
+    }
+    return created
   }
 
   async function loadSavedAddresses() {
@@ -48,7 +83,8 @@ export function useCheckout({ redirect = (url) => { window.location.href = url }
     try {
       await loadAddresses()
       if (savedAddresses.value.length > 0) {
-        selectSavedAddress(savedAddresses.value[0].id)
+        const defaultAddr = savedAddresses.value.find((a) => a.is_default) || savedAddresses.value[0]
+        selectSavedAddress(defaultAddr.id)
       }
     } catch (e) {
       console.warn('Could not load saved addresses:', e)
@@ -57,19 +93,20 @@ export function useCheckout({ redirect = (url) => { window.location.href = url }
 
   async function placeOrder() {
     errorMessage.value = ''
-    if (!form.value.email || !form.value.fullName || !form.value.street || !form.value.city || !form.value.zip) {
+    if (!form.value.email || !form.value.fullName || !form.value.country || !form.value.street || !form.value.city || !form.value.zip) {
       errorMessage.value = 'Please complete all required shipping fields.'
       return
     }
 
     processingOrder.value = true
     try {
-      const shippingString = `${form.value.fullName}, ${form.value.street}, ${form.value.city}, ${form.value.state} ${form.value.zip}`
+      const shippingString = formatShippingAddress(form.value)
 
       if (form.value.saveAddress && authStore.isAuthenticated) {
         try {
           await addAddress({
             name: form.value.fullName,
+            country: form.value.country,
             street: form.value.street,
             city: form.value.city,
             state: form.value.state,
@@ -113,12 +150,17 @@ export function useCheckout({ redirect = (url) => { window.location.href = url }
 
   return {
     savedAddresses,
+    loadingAddresses,
+    savingAddress,
+    selectedAddressId,
     paymentMethod,
     activePaymentProvider,
     processingOrder,
     errorMessage,
     form,
     selectSavedAddress,
+    clearSelectedAddress,
+    saveNewAddress,
     loadSavedAddresses,
     placeOrder,
   }

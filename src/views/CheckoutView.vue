@@ -55,27 +55,96 @@
 
           <!-- Step 2: Shipping Address -->
           <div class="bg-base-200/50 border border-stone-200/80 dark:border-stone-800 rounded-3xl p-6 space-y-4">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="text-base font-extrabold text-base-content flex items-center gap-2">
                 <span class="w-6 h-6 rounded-full bg-primary text-primary-content text-xs flex items-center justify-center font-bold">2</span>
                 Shipping Address
               </h2>
-              <!-- Select saved address dropdown if available -->
-              <div v-if="savedAddresses.length > 0">
-                <select
-                  @change="selectSavedAddress($event.target.value)"
-                  class="select select-bordered select-xs rounded-lg text-xs"
+              <div v-if="authStore.isAuthenticated" class="flex items-center gap-2">
+                <router-link to="/addresses" class="btn btn-ghost btn-xs rounded-xl font-bold text-xs">
+                  Manage Addresses
+                </router-link>
+                <router-link
+                  to="/addresses"
+                  class="btn btn-outline btn-primary btn-xs rounded-xl font-bold text-xs"
                 >
-                  <option value="">Select saved address...</option>
-                  <option v-for="addr in savedAddresses" :key="addr.id" :value="addr.id">
-                    {{ addr.name }} - {{ addr.street }}, {{ addr.city }}
-                  </option>
-                </select>
+                  + Add New Address
+                </router-link>
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="sm:col-span-2">
+            <!-- Saved Addresses Selector -->
+            <div v-if="authStore.isAuthenticated" class="space-y-2">
+              <div v-if="loadingAddresses" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div v-for="n in 2" :key="n" class="skeleton h-20 w-full rounded-2xl"></div>
+              </div>
+
+              <div v-else-if="savedAddresses.length > 0" class="space-y-2">
+                <p class="text-xs font-bold text-base-content/70">Saved Addresses</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <button
+                    v-for="addr in savedAddresses"
+                    :key="addr.id"
+                    type="button"
+                    @click="selectSavedAddress(addr.id)"
+                    :class="[
+                      'text-left border rounded-2xl p-3.5 transition-all flex items-start gap-2.5',
+                      selectedAddressId === addr.id
+                        ? 'border-primary bg-primary/5 ring-1 ring-primary shadow-xs'
+                        : 'border-stone-200 dark:border-stone-800 bg-base-100 hover:border-primary/50'
+                    ]"
+                  >
+                    <span
+                      :class="[
+                        'mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0',
+                        selectedAddressId === addr.id ? 'border-primary' : 'border-base-content/30'
+                      ]"
+                    >
+                      <span
+                        v-if="selectedAddressId === addr.id"
+                        class="w-2 h-2 rounded-full bg-primary"
+                      ></span>
+                    </span>
+                    <div class="text-xs text-base-content/80 space-y-0.5 min-w-0">
+                      <div class="flex items-center gap-1.5">
+                        <p class="font-bold text-base-content truncate">{{ addr.name || authStore.user?.name || 'Saved Address' }}</p>
+                        <span v-if="addr.is_default" class="badge badge-primary badge-xs font-bold shrink-0">Default</span>
+                      </div>
+                      <p class="truncate">{{ addr.street }}</p>
+                      <p class="truncate">{{ formatAddressCityLine(addr) }}</p>
+                      <p class="truncate text-base-content/60">{{ addr.country || DEFAULT_COUNTRY }}</p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    @click="clearSelectedAddress"
+                    :class="[
+                      'text-left border rounded-2xl p-3.5 transition-all flex items-center gap-2.5',
+                      selectedAddressId === null
+                        ? 'border-primary bg-primary/5 ring-1 ring-primary shadow-xs'
+                        : 'border-dashed border-stone-300 dark:border-stone-700 bg-base-100/60 hover:border-primary/50'
+                    ]"
+                  >
+                    <span
+                      :class="[
+                        'w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0',
+                        selectedAddressId === null ? 'border-primary' : 'border-base-content/30'
+                      ]"
+                    >
+                      <span
+                        v-if="selectedAddressId === null"
+                        class="w-2 h-2 rounded-full bg-primary"
+                      ></span>
+                    </span>
+                    <span class="text-xs font-bold text-base-content">Use a different address</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" @input="handleManualAddressInput" @change="handleManualAddressInput">
+              <div>
                 <label class="text-xs font-bold text-base-content block mb-1">Recipient Name</label>
                 <input
                   v-model="form.fullName"
@@ -84,6 +153,19 @@
                   placeholder="Full Name"
                   class="input input-sm input-bordered w-full rounded-xl text-xs"
                 />
+              </div>
+
+              <div>
+                <label class="text-xs font-bold text-base-content block mb-1">Country</label>
+                <select
+                  v-model="form.country"
+                  required
+                  class="select select-sm select-bordered w-full rounded-xl text-xs"
+                >
+                  <option v-for="country in COUNTRIES" :key="country" :value="country">
+                    {{ country }}
+                  </option>
+                </select>
               </div>
 
               <div class="sm:col-span-2">
@@ -103,36 +185,36 @@
                   v-model="form.city"
                   type="text"
                   required
-                  placeholder="New York"
+                  :placeholder="addressFieldLabels.cityPlaceholder"
                   class="input input-sm input-bordered w-full rounded-xl text-xs"
                 />
               </div>
 
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="text-xs font-bold text-base-content block mb-1">State</label>
+                  <label class="text-xs font-bold text-base-content block mb-1">{{ addressFieldLabels.regionLabel }}</label>
                   <input
                     v-model="form.state"
                     type="text"
-                    required
-                    placeholder="NY"
+                    :required="addressFieldLabels.regionRequired"
+                    :placeholder="addressFieldLabels.regionPlaceholder"
                     class="input input-sm input-bordered w-full rounded-xl text-xs"
                   />
                 </div>
                 <div>
-                  <label class="text-xs font-bold text-base-content block mb-1">ZIP Code</label>
+                  <label class="text-xs font-bold text-base-content block mb-1">{{ addressFieldLabels.postalLabel }}</label>
                   <input
                     v-model="form.zip"
                     type="text"
                     required
-                    placeholder="10001"
+                    :placeholder="addressFieldLabels.postalPlaceholder"
                     class="input input-sm input-bordered w-full rounded-xl text-xs"
                   />
                 </div>
               </div>
             </div>
 
-            <div v-if="authStore.isAuthenticated" class="pt-2">
+            <div v-if="authStore.isAuthenticated && !selectedAddressId" class="pt-2">
               <label class="cursor-pointer label justify-start gap-2 p-0">
                 <input v-model="form.saveAddress" type="checkbox" class="checkbox checkbox-xs checkbox-primary" />
                 <span class="label-text text-xs text-base-content/80 font-semibold">Save address for future orders</span>
@@ -205,11 +287,12 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { useCartStore } from '../stores/cart'
 import { formatPrice } from '../utils/formatters'
+import { COUNTRIES, DEFAULT_COUNTRY, formatAddressCityLine, getAddressFieldLabels } from '../utils/address'
 import { PAYMENT_OPTIONS } from '../services/paymentProviders'
 import { useCheckout } from '../composables/useCheckout'
 import Breadcrumbs from '../components/ui/Breadcrumbs.vue'
@@ -222,15 +305,26 @@ const cartStore = useCartStore()
 
 const {
   savedAddresses,
+  loadingAddresses,
+  selectedAddressId,
   paymentMethod,
   activePaymentProvider,
   processingOrder,
   errorMessage,
   form,
   selectSavedAddress,
+  clearSelectedAddress,
   loadSavedAddresses,
   placeOrder,
 } = useCheckout()
+
+const addressFieldLabels = computed(() => getAddressFieldLabels(form.value.country))
+
+function handleManualAddressInput() {
+  if (selectedAddressId.value) {
+    selectedAddressId.value = null
+  }
+}
 
 onMounted(loadSavedAddresses)
 </script>
