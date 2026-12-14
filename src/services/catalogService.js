@@ -72,7 +72,7 @@ export function normalizeProduct(product, variants = [], reviews = undefined) {
 
 export async function getCategories() {
   return await pb.collection('categories').getFullList({
-    sort: 'name',
+    sort: 'sort_order,name',
   })
 }
 

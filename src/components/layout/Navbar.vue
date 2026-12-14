@@ -16,6 +16,7 @@
         <div class="navbar-start w-auto lg:w-auto">
           <div class="dropdown lg:hidden">
             <button
+              type="button"
               tabindex="0"
               class="btn btn-ghost btn-circle"
               aria-label="Toggle navigation menu"
@@ -29,10 +30,10 @@
             >
               <li><router-link to="/" @click="isMobileMenuOpen = false">Home</router-link></li>
               <li><router-link to="/shop" @click="isMobileMenuOpen = false">All Cards</router-link></li>
-              <li class="menu-title text-xs">Categories</li>
-              <li v-for="cat in CATEGORY_LINKS" :key="cat.slug">
+              <li v-if="navCategories.length" class="menu-title text-xs">Categories</li>
+              <li v-for="cat in navCategories" :key="cat.slug">
                 <router-link :to="`/shop?category=${cat.slug}`" @click="isMobileMenuOpen = false">
-                  {{ cat.shortLabel }}
+                  {{ cat.name }}
                 </router-link>
               </li>
             </ul>
@@ -70,14 +71,14 @@
             All Cards
           </router-link>
 
-          <div class="dropdown dropdown-hover">
+          <div v-if="navCategories.length" class="dropdown dropdown-hover">
             <div tabindex="0" role="button" class="text-sm font-bold text-base-content/80 hover:text-primary transition-colors flex items-center gap-1 cursor-pointer">
               Categories
               <ChevronDown class="h-4 w-4" />
             </div>
             <ul tabindex="0" class="dropdown-content z-50 menu p-2 shadow-xl bg-base-100 rounded-box w-52 border border-stone-200/80 dark:border-stone-800">
-              <li v-for="cat in CATEGORY_LINKS" :key="cat.slug">
-                <router-link :to="`/shop?category=${cat.slug}`">{{ cat.label }}</router-link>
+              <li v-for="cat in navCategories" :key="cat.slug">
+                <router-link :to="`/shop?category=${cat.slug}`">{{ cat.name }}</router-link>
               </li>
             </ul>
           </div>
@@ -110,6 +111,7 @@
 
           <!-- Cart Drawer Button -->
           <button
+            type="button"
             @click="cartStore.isDrawerOpen = true"
             class="btn btn-ghost btn-circle btn-sm relative"
             aria-label="Open shopping cart"
@@ -125,7 +127,7 @@
 
           <!-- User Menu -->
           <div v-if="authStore.isAuthenticated" class="dropdown dropdown-end">
-            <button tabindex="0" class="btn btn-ghost btn-circle btn-sm avatar">
+            <button type="button" tabindex="0" class="btn btn-ghost btn-circle btn-sm avatar">
               <div class="w-8 rounded-full ring-2 ring-primary/30">
                 <img :src="authStore.avatarUrl" :alt="authStore.user?.username || 'User'" @error="handleAvatarError" />
               </div>
@@ -147,7 +149,7 @@
               <li><router-link to="/addresses">Shipping Addresses</router-link></li>
               <li><router-link to="/profile">Profile Settings</router-link></li>
               <li class="border-t border-stone-100 dark:border-stone-800">
-                <button @click="handleLogout" class="text-error font-semibold">Logout</button>
+                <button type="button" @click="handleLogout" class="text-error font-semibold">Logout</button>
               </li>
             </ul>
           </div>
@@ -169,10 +171,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Mail, Sun, Moon, Menu, ChevronDown, Search, ShoppingCart, Shield } from 'lucide-vue-next'
-import { CATEGORY_LINKS } from '../../constants/navigation'
+import { useCatalogStore } from '../../stores/catalog'
 import { useAuthStore } from '../../stores/auth'
 import { useCartStore } from '../../stores/cart'
 import { useThemeStore } from '../../stores/theme'
@@ -181,10 +183,13 @@ import { handleAvatarError } from '../../utils/avatar'
 import QuickSearchModal from './QuickSearchModal.vue'
 
 const router = useRouter()
+const catalogStore = useCatalogStore()
 const authStore = useAuthStore()
 const cartStore = useCartStore()
 const themeStore = useThemeStore()
 const toastStore = useToastStore()
+
+const navCategories = computed(() => catalogStore.navCategories)
 
 const isSearchOpen = ref(false)
 const isMobileMenuOpen = ref(false)
@@ -208,6 +213,7 @@ onMounted(() => {
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('keydown', onKeyDown)
+  catalogStore.fetchCategories().catch(() => {})
 })
 onUnmounted(() => {
   window.removeEventListener('scroll', onScroll)

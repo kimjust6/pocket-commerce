@@ -286,7 +286,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { Plus, Pencil, Trash2 } from 'lucide-vue-next'
 import Modal from '../../components/ui/Modal.vue'
 import { getFileUrl } from '../../services/pbClient'
@@ -351,6 +351,10 @@ function debouncedLoad() {
   clearTimeout(searchTimer)
   searchTimer = setTimeout(() => loadProducts(1), 250)
 }
+
+onUnmounted(() => {
+  clearTimeout(searchTimer)
+})
 
 function productThumbnail(product) {
   const firstImg = Array.isArray(product.images) ? product.images[0] : product.images

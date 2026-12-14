@@ -41,6 +41,7 @@ function makeMockSeo() {
     NO_INDEX_TITLES: { '/cart': 'Your Shopping Cart' },
     escapeHtml: (s) => String(s || ''),
     getOrigin: () => 'https://store.example.com',
+    buildHomeBodyHtml: vi.fn(() => '<main>Home</main>'),
     buildCatalogBodyHtml: vi.fn(() => '<main>Catalog</main>'),
     buildProductBodyHtml: vi.fn(() => '<main>Product</main>'),
     buildWebsiteSchema: vi.fn(() => ({ '@type': 'WebSite' })),

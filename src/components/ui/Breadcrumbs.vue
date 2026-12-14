@@ -1,7 +1,7 @@
 <template>
   <nav aria-label="Breadcrumbs" class="text-xs breadcrumbs text-base-content/60 mb-6">
     <ul>
-      <li v-for="(item, index) in items" :key="index">
+      <li v-for="(item, index) in items" :key="item.to || item.label || index">
         <router-link
           v-if="item.to && index < items.length - 1"
           :to="item.to"

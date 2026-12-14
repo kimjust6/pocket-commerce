@@ -23,14 +23,14 @@ export function useProductDetail() {
 
   async function loadProduct(slug) {
     loading.value = true
+    selectedVariant.value = null
+    selectedImage.value = ''
     try {
       const res = await catalogStore.fetchProduct(slug)
       if (res) {
         product.value = res
-        selectedImage.value = res.primaryImage
-        if (res.variants?.length > 0) {
-          selectedVariant.value = res.variants[0]
-        }
+        selectedImage.value = res.primaryImage || ''
+        selectedVariant.value = res.variants?.length > 0 ? res.variants[0] : null
         updateSeoMeta({
           title: res.name,
           description: res.description || `${res.name} — handcrafted greeting card printed on 100% recycled paper.`,
@@ -39,6 +39,8 @@ export function useProductDetail() {
           canonicalPath: `/shop/card/${res.slug}`,
           jsonLd: buildProductJsonLd(res, typeof window !== 'undefined' ? window.location.origin : ''),
         })
+      } else {
+        product.value = null
       }
     } catch (err) {
       console.error('Error fetching product:', err)

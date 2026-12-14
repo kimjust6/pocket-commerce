@@ -36,17 +36,18 @@
           <span class="text-xs font-bold text-base-content/60">Active Filters:</span>
           <span v-if="selectedCategory" class="badge badge-primary gap-1 text-xs py-2">
             Category: {{ selectedCategory }}
-            <button @click="setCategory(null)">✕</button>
+            <button type="button" aria-label="Clear category filter" @click="setCategory(null)">✕</button>
           </span>
           <span v-if="searchQuery" class="badge badge-primary gap-1 text-xs py-2">
             Search: "{{ searchQuery }}"
-            <button @click="clearSearch">✕</button>
+            <button type="button" aria-label="Clear search filter" @click="clearSearch">✕</button>
           </span>
           <span v-if="minPrice || maxPrice" class="badge badge-primary gap-1 text-xs py-2">
             Price: ${{ minPrice || 0 }} - ${{ maxPrice || 'max' }}
-            <button @click="clearPriceFilter">✕</button>
+            <button type="button" aria-label="Clear price filter" @click="clearPriceFilter">✕</button>
           </span>
           <button
+            type="button"
             @click="clearAllFilters"
             class="text-xs text-error font-bold hover:underline ml-2"
           >
@@ -66,6 +67,7 @@
             <ul class="space-y-1">
               <li>
                 <button
+                  type="button"
                   @click="setCategory(null)"
                   :class="[
                     'w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center justify-between',
@@ -77,6 +79,7 @@
               </li>
               <li v-for="cat in categories" :key="cat.slug">
                 <button
+                  type="button"
                   @click="setCategory(cat.slug)"
                   :class="[
                     'w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center justify-between',
@@ -113,6 +116,7 @@
               </div>
             </div>
             <button
+              type="button"
               @click="applyPriceFilter"
               class="btn btn-outline btn-sm w-full rounded-xl font-bold text-xs"
             >
@@ -141,7 +145,7 @@
             <Search class="w-10 h-10 text-base-content/30 mx-auto" />
             <h3 class="font-extrabold text-lg text-base-content">No greeting cards found</h3>
             <p class="text-xs text-base-content/60">Try adjusting your filters or search keywords.</p>
-            <button @click="clearAllFilters" class="btn btn-primary btn-sm rounded-xl font-bold mt-2">
+            <button type="button" @click="clearAllFilters" class="btn btn-primary btn-sm rounded-xl font-bold mt-2">
               Reset Filters
             </button>
           </div>

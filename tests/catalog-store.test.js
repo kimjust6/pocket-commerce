@@ -116,4 +116,30 @@ describe('Catalog Store', () => {
     expect(r1).toBeNull()
     expect(r2).toEqual({ items: [{ id: 'fresh' }] })
   })
+
+  it('derives navCategories and featuredCategories from DB flags with fallback', async () => {
+    mockGetCategories.mockResolvedValue([
+      { id: 'c1', name: 'Birthday', slug: 'birthday', show_in_nav: true, featured: true },
+      { id: 'c2', name: 'Animals', slug: 'animals', show_in_nav: false, featured: true },
+      { id: 'c3', name: 'Holidays', slug: 'holidays', show_in_nav: true, featured: false },
+    ])
+    const store = useCatalogStore()
+    await store.fetchCategories()
+
+    expect(store.navCategories.map((c) => c.slug)).toEqual(['birthday', 'holidays'])
+    expect(store.featuredCategories.map((c) => c.slug)).toEqual(['birthday', 'animals'])
+
+    store.clearCache()
+    mockGetCategories.mockResolvedValue([
+      { id: 'c1', name: 'A', slug: 'a' },
+      { id: 'c2', name: 'B', slug: 'b' },
+      { id: 'c3', name: 'C', slug: 'c' },
+      { id: 'c4', name: 'D', slug: 'd' },
+      { id: 'c5', name: 'E', slug: 'e' },
+      { id: 'c6', name: 'F', slug: 'f' },
+    ])
+    await store.fetchCategories()
+    expect(store.navCategories).toHaveLength(5)
+    expect(store.featuredCategories).toHaveLength(4)
+  })
 })

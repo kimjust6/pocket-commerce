@@ -56,7 +56,7 @@
 </template>
 
 <script setup>
-import { ref, watch, nextTick } from 'vue'
+import { ref, watch, nextTick, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search } from 'lucide-vue-next'
 import { getProducts } from '../../services/catalogService'
@@ -78,6 +78,16 @@ const query = ref('')
 const results = ref([])
 const loading = ref(false)
 let debounceTimer = null
+let activeController = null
+
+function cancelPendingSearch() {
+  clearTimeout(debounceTimer)
+  debounceTimer = null
+  if (activeController) {
+    activeController.abort()
+    activeController = null
+  }
+}
 
 watch(
   () => props.isOpen,
@@ -86,14 +96,16 @@ watch(
       await nextTick()
       inputRef.value?.focus()
     } else {
+      cancelPendingSearch()
       query.value = ''
       results.value = []
+      loading.value = false
     }
   }
 )
 
 watch(query, (val) => {
-  clearTimeout(debounceTimer)
+  cancelPendingSearch()
   const trimmed = val.trim()
   if (!trimmed) {
     results.value = []
@@ -102,14 +114,29 @@ watch(query, (val) => {
   }
   loading.value = true
   debounceTimer = setTimeout(async () => {
+    const controller = new AbortController()
+    activeController = controller
     try {
-      const res = await getProducts({ search: trimmed, perPage: 6 })
-      results.value = res.items || []
+      const res = await getProducts({ search: trimmed, perPage: 6 }, { signal: controller.signal })
+      if (!controller.signal.aborted && props.isOpen) {
+        results.value = res.items || []
+      }
+    } catch (err) {
+      if (!controller.signal.aborted && err?.name !== 'AbortError' && !err?.isAbort) {
+        results.value = []
+      }
     } finally {
-      loading.value = false
+      if (activeController === controller) {
+        activeController = null
+      }
+      if (!controller.signal.aborted) {
+        loading.value = false
+      }
     }
   }, 200)
 })
+
+onUnmounted(cancelPendingSearch)
 
 function submitFullSearch() {
   const trimmed = query.value.trim()

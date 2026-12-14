@@ -3,14 +3,16 @@ import { ref } from 'vue'
 
 export const useToastStore = defineStore('toast', () => {
   const toasts = ref([])
+  const timers = new Map()
 
   function show(message, type = 'info', timeout = 3500) {
     const id = Date.now() + Math.random()
     toasts.value.push({ id, message, type })
 
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       remove(id)
     }, timeout)
+    timers.set(id, timer)
   }
 
   function success(message, timeout) {
@@ -22,6 +24,11 @@ export const useToastStore = defineStore('toast', () => {
   }
 
   function remove(id) {
+    const timer = timers.get(id)
+    if (timer) {
+      clearTimeout(timer)
+      timers.delete(id)
+    }
     toasts.value = toasts.value.filter((t) => t.id !== id)
   }
 

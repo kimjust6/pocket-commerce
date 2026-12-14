@@ -189,7 +189,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import Modal from '../../components/ui/Modal.vue'
 import {
   getAdminOrders,
@@ -228,6 +228,10 @@ function debouncedLoad() {
   clearTimeout(timer)
   timer = setTimeout(() => loadOrders(1), 250)
 }
+
+onUnmounted(() => {
+  clearTimeout(timer)
+})
 
 function statusBadgeClass(status) {
   switch (status) {

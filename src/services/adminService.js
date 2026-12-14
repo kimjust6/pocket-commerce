@@ -188,7 +188,7 @@ export async function upsertAdminShipment(orderId, shipmentId, payload) {
 export async function getAdminCategories() {
   assertAdmin()
   return await pb.collection('categories').getFullList({
-    sort: 'name',
+    sort: 'sort_order,name',
     expand: 'parent',
   })
 }

@@ -74,7 +74,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { getAdminCustomers, updateAdminCustomerRole } from '../../services/adminService'
 import { useAuthStore } from '../../stores/auth'
 import { useToastStore } from '../../stores/toast'
@@ -96,6 +96,10 @@ function debouncedLoad() {
   clearTimeout(timer)
   timer = setTimeout(() => loadCustomers(1), 250)
 }
+
+onUnmounted(() => {
+  clearTimeout(timer)
+})
 
 async function loadCustomers(targetPage = 1) {
   loading.value = true

@@ -59,7 +59,7 @@ function handleSitemapXml(e, deps = {}) {
     ];
 
     try {
-        const categories = app ? app.findRecordsByFilter("categories", "", "name", 100, 0) : [];
+        const categories = app ? app.findRecordsByFilter("categories", "", "sort_order,name", 100, 0) : [];
         for (let i = 0; i < categories.length; i++) {
             const slug = categories[i].getString("slug");
             if (slug) {
@@ -116,16 +116,14 @@ function handleHomeRoute(e, deps = {}) {
     let categories = [];
     let products = [];
     try {
-        categories = app ? app.findRecordsByFilter("categories", "", "name", 50, 0) : [];
+        categories = app ? app.findRecordsByFilter("categories", "", "sort_order,name", 50, 0) : [];
     } catch (_) {}
     try {
         products = app ? app.findRecordsByFilter("products", "status = 'active'", "-id", 8, 0) : [];
     } catch (_) {}
 
-    const bodyHtml = seo.buildCatalogBodyHtml({
+    const bodyHtml = seo.buildHomeBodyHtml({
         categories,
-        title: "Handcrafted Greeting Cards",
-        description: seo.DEFAULT_DESCRIPTION,
         products,
     });
 
@@ -171,13 +169,15 @@ function handleShopRoute(e, deps = {}) {
     let products = [];
 
     try {
-        categories = app ? app.findRecordsByFilter("categories", "", "name", 50, 0) : [];
+        categories = app ? app.findRecordsByFilter("categories", "", "sort_order,name", 50, 0) : [];
     } catch (_) {}
 
+    let activeCategory = null;
     if (categorySlug && app) {
         try {
             const cat = app.findFirstRecordByData("categories", "slug", categorySlug);
             if (cat) {
+                activeCategory = cat;
                 const catName = cat.getString("name");
                 title = `${catName} Greeting Cards`;
                 description = `Shop handcrafted ${catName.toLowerCase()} greeting cards printed locally on 100% recycled paper stock.`;
@@ -202,7 +202,13 @@ function handleShopRoute(e, deps = {}) {
     const startIdx = (safePage - 1) * perPage;
     const pageProducts = products.slice(startIdx, startIdx + perPage);
 
-    const bodyHtml = seo.buildCatalogBodyHtml({ categories, title, description, products: pageProducts });
+    const bodyHtml = seo.buildCatalogBodyHtml({
+        categories,
+        activeCategory,
+        title,
+        description,
+        products: pageProducts,
+    });
 
     const initialRouteData = {
         route: "shop",
@@ -281,11 +287,24 @@ function handleProductDetailRoute(e, deps = {}) {
                 origin,
             });
 
+            let categories = [];
+            try {
+                categories = app.findRecordsByFilter("categories", "", "sort_order,name", 50, 0);
+            } catch (_) {}
+
+            const catId = product.getString("category");
+            const matchedCat = categories.find((c) => c.id === catId) || null;
+            const categoryName = matchedCat ? matchedCat.getString("name") : "Greetings";
+            const categorySlug = matchedCat ? matchedCat.getString("slug") : "";
+
             const bodyHtml = seo.buildProductBodyHtml({
                 name,
+                categoryName,
+                categorySlug,
                 primaryImage,
                 minPrice,
                 description,
+                categories,
             });
 
             const html = seo.renderSeoHtml(origin, hooksDir, {

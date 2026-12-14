@@ -36,7 +36,7 @@
             <div v-if="product.images?.length > 1" class="flex gap-3 overflow-x-auto pb-2">
               <button
                 v-for="(img, idx) in product.images"
-                :key="idx"
+                :key="img"
                 type="button"
                 @click="selectedImage = img"
                 :class="[
@@ -266,6 +266,7 @@ watch(
   () => route.params.slug,
   (newSlug, oldSlug) => {
     if (newSlug && newSlug !== oldSlug) {
+      quantity.value = 1
       loadProduct(newSlug)
     }
   }

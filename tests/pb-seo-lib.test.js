@@ -124,7 +124,12 @@ describe('pb_hooks/lib/seo.js', () => {
     expect(html).toContain('"note":"\\u003c/script>"')
 
     const cats = [
-      { id: 'c1', getString: (k) => ({ name: 'Birthday', slug: 'birthday', description: 'Bday' }[k] || '') },
+      {
+        id: 'c1',
+        getString: (k) => ({ name: 'Birthday', slug: 'birthday', description: 'Bday', image: 'bday.webp', accent_color: 'bg-amber-500' }[k] || ''),
+        getInt: (k) => (k === 'sort_order' ? 1 : 0),
+        getBool: (k) => k === 'featured' || k === 'show_in_nav',
+      },
     ]
     const prods = [
       {
@@ -136,9 +141,77 @@ describe('pb_hooks/lib/seo.js', () => {
 
     const serializedCats = seo.serializeCategories(cats)
     const serializedProds = seo.serializeProductCards(prods, cats, { p1: 5.5 })
-    expect(serializedCats[0].slug).toBe('birthday')
+    expect(serializedCats[0]).toMatchObject({
+      id: 'c1',
+      collectionId: 'categories',
+      slug: 'birthday',
+      image: 'bday.webp',
+      sort_order: 1,
+      featured: true,
+      show_in_nav: true,
+      accent_color: 'bg-amber-500',
+    })
     expect(serializedProds[0].price).toBe(5.5)
     expect(serializedProds[0].categorySlug).toBe('birthday')
+  })
+
+  it('renders SSR nav, footer, home, catalog, and product body HTML matching Vue components', () => {
+    const cats = [
+      {
+        id: 'c1',
+        getString: (k) => ({ name: 'Birthday', slug: 'birthday', description: 'Punny bday cards', image: 'bday.webp' }[k] || ''),
+        getBool: (k) => k === 'featured' || k === 'show_in_nav',
+      },
+      {
+        id: 'c2',
+        getString: (k) => ({ name: 'Holidays', slug: 'holidays', description: 'Seasonal cards' }[k] || ''),
+        getBool: () => false,
+      },
+    ]
+    const prods = [
+      {
+        id: 'p1',
+        get: (k) => (k === 'images' ? ['card.webp'] : ''),
+        getString: (k) => ({ name: 'Toast Card', slug: 'toast-card', description: 'Crisp pun', category: 'c1' }[k] || ''),
+      },
+    ]
+
+    const homeHtml = seo.buildHomeBodyHtml({ categories: cats, products: prods, minPricesByProduct: { p1: 4.99 } })
+    expect(homeHtml).toContain('Hey Card Shop')
+    expect(homeHtml).toContain('All Cards')
+    expect(homeHtml).toContain('Greeting Cards for Every Celebration')
+    expect(homeHtml).toContain('Best Sellers')
+    expect(homeHtml).toContain('Shop by Occasion')
+    expect(homeHtml).toContain('/api/files/categories/c1/bday.webp')
+    expect(homeHtml).toContain('Punny bday cards')
+    expect(homeHtml).toContain('href="/shop?category=birthday"')
+    expect(homeHtml).not.toContain('<nav aria-label="Primary"><a href="/">Hey Card Shop</a> <a href="/shop">All Cards</a> <a href="/shop?category=birthday">Birthday</a> <a href="/shop?category=holidays">Holidays</a>')
+
+    const shopHtml = seo.buildCatalogBodyHtml({
+      categories: cats,
+      activeCategory: cats[0],
+      title: 'Birthday Greeting Cards',
+      description: 'Shop handcrafted birthday cards.',
+      products: prods,
+      minPricesByProduct: { p1: 4.99 },
+    })
+    expect(shopHtml).toContain('<h1>Birthday</h1>')
+    expect(shopHtml).toContain('All Categories')
+    expect(shopHtml).toContain('href="/shop?category=holidays"')
+
+    const productHtml = seo.buildProductBodyHtml({
+      name: 'Toast Card',
+      categoryName: 'Birthday',
+      categorySlug: 'birthday',
+      primaryImage: '/api/files/products/p1/card.webp',
+      minPrice: 4.99,
+      description: 'Crisp pun',
+      categories: cats,
+    })
+    expect(productHtml).toContain('aria-label="Breadcrumb"')
+    expect(productHtml).toContain('href="/shop?category=birthday"')
+    expect(productHtml).toContain('<span>Birthday</span>')
+    expect(productHtml).toContain('<h1>Toast Card</h1>')
   })
 
   it('resolves PocketBase filenames in parseProductImages and serializeProductCards', () => {

@@ -45,7 +45,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onUnmounted, watch } from 'vue'
+import { computed, onMounted, onUnmounted, useId, watch } from 'vue'
 
 const props = defineProps({
   isOpen: {
@@ -62,7 +62,7 @@ const props = defineProps({
   },
 })
 
-const titleId = `modal-title-${Math.random().toString(36).slice(2, 9)}`
+const titleId = `modal-title-${useId()}`
 
 const emit = defineEmits(['close'])
 

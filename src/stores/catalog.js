@@ -1,3 +1,4 @@
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { getCategories, getProducts, getProduct } from '../services/catalogService'
 import { getBoundedCache, setBoundedCache } from '../utils/cache'
@@ -35,7 +36,9 @@ export function buildCatalogListKey(options = {}) {
 export const useCatalogStore = defineStore('catalog', () => {
   const listCache = new Map()
   const productCache = new Map()
+  const categories = ref([])
   let categoriesCache = null
+  let categoriesPromise = null
   let activeListController = null
   let activeProductController = null
   let initialSeeded = false
@@ -46,6 +49,7 @@ export const useCatalogStore = defineStore('catalog', () => {
 
     if (Array.isArray(payload.categories) && !categoriesCache) {
       categoriesCache = payload.categories
+      categories.value = payload.categories
     }
 
     if (payload.products && Array.isArray(payload.products.items)) {
@@ -67,10 +71,30 @@ export const useCatalogStore = defineStore('catalog', () => {
 
   async function fetchCategories() {
     if (categoriesCache) return categoriesCache
-    const categories = await getCategories()
-    categoriesCache = categories
-    return categories
+    if (!categoriesPromise) {
+      categoriesPromise = getCategories()
+        .then((result) => {
+          const list = Array.isArray(result) ? result : []
+          categoriesCache = list
+          categories.value = list
+          return list
+        })
+        .finally(() => {
+          categoriesPromise = null
+        })
+    }
+    return categoriesPromise
   }
+
+  const navCategories = computed(() => {
+    const flagged = categories.value.filter((c) => c.show_in_nav)
+    return flagged.length > 0 ? flagged : categories.value.slice(0, 5)
+  })
+
+  const featuredCategories = computed(() => {
+    const flagged = categories.value.filter((c) => c.featured)
+    return flagged.length > 0 ? flagged : categories.value.slice(0, 4)
+  })
 
   async function fetchProducts(options = {}) {
     const key = buildCatalogListKey(options)
@@ -133,10 +157,15 @@ export const useCatalogStore = defineStore('catalog', () => {
     listCache.clear()
     productCache.clear()
     categoriesCache = null
+    categoriesPromise = null
+    categories.value = []
     initialSeeded = false
   }
 
   return {
+    categories,
+    navCategories,
+    featuredCategories,
     seedFromInitial,
     fetchCategories,
     fetchProducts,

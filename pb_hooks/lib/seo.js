@@ -196,25 +196,62 @@ function getMinVariantPricesByProduct(products) {
     return map;
 }
 
+function selectNavCategories(categories) {
+    const list = categories || [];
+    const flagged = list.filter((c) => readBoolField(c, "show_in_nav"));
+    return flagged.length > 0 ? flagged : list.slice(0, 5);
+}
+
+function selectFeaturedCategories(categories) {
+    const list = categories || [];
+    const flagged = list.filter((c) => readBoolField(c, "featured"));
+    return flagged.length > 0 ? flagged : list.slice(0, 4);
+}
+
 function renderNavHtml(categories) {
-    const catLinks = (categories || [])
+    const catLinks = selectNavCategories(categories)
         .map((c) => {
             const slug = c.getString("slug");
             const name = c.getString("name");
             return `<a href="/shop?category=${encodeURIComponent(slug)}">${escapeHtml(name)}</a>`;
         })
         .join(" ");
-    return `<header><nav aria-label="Primary"><a href="/">Pocket Commerce</a> <a href="/shop">Shop All</a> ${catLinks}</nav></header>`;
+    return `<header><nav aria-label="Primary"><a href="/">Hey Card Shop</a> <a href="/shop">All Cards</a> ${catLinks}</nav></header>`;
 }
 
-function renderProductListHtml(products, minPricesByProduct) {
+function renderFooterHtml(categories) {
+    const catLinks = selectNavCategories(categories)
+        .map((c) => {
+            const slug = c.getString("slug");
+            const name = c.getString("name");
+            return `<a href="/shop?category=${encodeURIComponent(slug)}">${escapeHtml(name)}</a>`;
+        })
+        .join(" ");
+    return (
+        `<footer>` +
+        `<p>Hey Card Shop — Handcrafted, thoughtful, and witty greeting cards printed locally on 100% recycled paper stock.</p>` +
+        `<nav aria-label="Shop Cards">${catLinks}</nav>` +
+        `<nav aria-label="Account &amp; Help"><a href="/cart">Shopping Cart</a> <a href="/account">Order History</a> <a href="/profile">Account Settings</a> <a href="/login">Sign In</a></nav>` +
+        `</footer>`
+    );
+}
+
+function renderProductListHtml(products, minPricesByProduct, categories) {
     if (!products || products.length === 0) return "";
     const priceMap = minPricesByProduct || getMinVariantPricesByProduct(products);
+    const catById = {};
+    (categories || []).forEach((c) => {
+        catById[c.id] = c;
+    });
+
     const items = products
         .map((p) => {
             const slug = p.getString("slug");
             const name = p.getString("name");
             const desc = p.getString("description") || "";
+            const catId = p.getString("category");
+            const cat = catById[catId];
+            const catName = cat ? cat.getString("name") : "Greetings";
             const images = parseProductImages(p.get("images"), p.id, DEFAULT_PRODUCT_IMAGE);
             const img = images[0] || DEFAULT_PRODUCT_IMAGE;
             const rawPrice = priceMap[p.id] !== undefined ? priceMap[p.id] : 4.99;
@@ -223,6 +260,7 @@ function renderProductListHtml(products, minPricesByProduct) {
                 `<article>` +
                 `<a href="/shop/card/${encodeURIComponent(slug)}">` +
                 `<img src="${escapeHtml(img)}" alt="${escapeHtml(name)}" />` +
+                `<span>${escapeHtml(catName)}</span>` +
                 `<h2>${escapeHtml(name)}</h2>` +
                 `</a>` +
                 `<p>$${price}</p>` +
@@ -331,39 +369,138 @@ function buildProductSchema({ product, name, description, primaryImage, minPrice
     return schema;
 }
 
-function buildCatalogBodyHtml({ categories, title, description, products }) {
+function buildHomeBodyHtml({ categories, products, minPricesByProduct }) {
+    const list = categories || [];
+    const featured = selectFeaturedCategories(list);
+    const primary = featured[0] || list[0] || null;
+    const primaryCta = primary
+        ? `<a href="/shop?category=${encodeURIComponent(primary.getString("slug"))}">${escapeHtml(primary.getString("name"))}</a>`
+        : "";
+
+    const occasionCards = featured
+        .map((c) => {
+            const slug = c.getString("slug");
+            const name = c.getString("name");
+            const desc = c.getString("description") || "Explore handcrafted cards in this collection.";
+            const img = c.getString("image");
+            const imgHtml = img
+                ? `<img src="/api/files/categories/${escapeHtml(c.id)}/${escapeHtml(img)}" alt="${escapeHtml(name)}" />`
+                : "";
+            return (
+                `<a href="/shop?category=${encodeURIComponent(slug)}">` +
+                imgHtml +
+                `<h3>${escapeHtml(name)}</h3>` +
+                `<p>${escapeHtml(desc)}</p>` +
+                `</a>`
+            );
+        })
+        .join("");
+
+    const occasionSection =
+        featured.length > 0
+            ? `<section><h2>Shop by Occasion</h2><p>Browse cards tailored to every moment</p>${occasionCards}</section>`
+            : "";
+
     return (
         `<div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">` +
-        renderNavHtml(categories) +
+        renderNavHtml(list) +
         `<main>` +
-        `<h1>${escapeHtml(title)}</h1>` +
-        `<p>${escapeHtml(description)}</p>` +
-        renderProductListHtml(products) +
+        `<section>` +
+        `<h1>Greeting Cards for Every Celebration</h1>` +
+        `<p>Funny, thoughtful, and custom-illustrated cards printed locally with soy ink on 300gsm 100% recycled cotton paper.</p>` +
+        `<a href="/shop">Shop All Cards</a> ${primaryCta}` +
+        `</section>` +
+        `<section>` +
+        `<h2>Best Sellers</h2>` +
+        `<p>Our most-sent handcrafted greeting cards</p>` +
+        `<a href="/shop">View All Cards</a>` +
+        renderProductListHtml(products, minPricesByProduct, list) +
+        `</section>` +
+        occasionSection +
+        `<section>` +
+        `<h3>100% Recycled Paper</h3><h3>Handcrafted Original Art</h3><h3>Fast Shipping</h3>` +
+        `</section>` +
         `</main>` +
+        renderFooterHtml(list) +
         `</div>`
     );
 }
 
-function buildProductBodyHtml({ name, primaryImage, minPrice, description }) {
+function buildCatalogBodyHtml({ categories, activeCategory, title, description, products, minPricesByProduct }) {
+    const list = categories || [];
+    const catFilterLinks = list
+        .map((c) => {
+            const slug = c.getString("slug");
+            const name = c.getString("name");
+            return `<a href="/shop?category=${encodeURIComponent(slug)}">${escapeHtml(name)}</a>`;
+        })
+        .join(" ");
+    const heading = activeCategory ? activeCategory.getString("name") : title || "All Greeting Cards";
+
     return (
         `<div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">` +
-        `<nav aria-label="Breadcrumb"><a href="/">Home</a> <a href="/shop">Shop</a></nav>` +
+        renderNavHtml(list) +
         `<main>` +
+        `<h1>${escapeHtml(heading)}</h1>` +
+        `<p>${escapeHtml(description)}</p>` +
+        `<aside aria-label="Categories"><h2>Categories</h2><a href="/shop">All Categories</a> ${catFilterLinks}</aside>` +
+        renderProductListHtml(products, minPricesByProduct, list) +
+        `</main>` +
+        renderFooterHtml(list) +
+        `</div>`
+    );
+}
+
+function buildProductBodyHtml({ name, categoryName, categorySlug, primaryImage, minPrice, description, categories }) {
+    const list = categories || [];
+    const catBreadcrumb =
+        categoryName && categorySlug
+            ? `<a href="/shop?category=${encodeURIComponent(categorySlug)}">${escapeHtml(categoryName)}</a> `
+            : "";
+    return (
+        `<div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap">` +
+        (list.length > 0 ? renderNavHtml(list) : "") +
+        `<nav aria-label="Breadcrumb"><a href="/">Home</a> <a href="/shop">Shop</a> ${catBreadcrumb}<span>${escapeHtml(name)}</span></nav>` +
+        `<main>` +
+        (categoryName ? `<span>${escapeHtml(categoryName)}</span>` : "") +
         `<h1>${escapeHtml(name)}</h1>` +
         `<img src="${escapeHtml(primaryImage)}" alt="${escapeHtml(name)}" />` +
         `<p>$${Number(minPrice !== null ? minPrice : 4.99).toFixed(2)}</p>` +
         `<p>${escapeHtml(description)}</p>` +
         `</main>` +
+        (list.length > 0 ? renderFooterHtml(list) : "") +
         `</div>`
     );
+}
+
+function readBoolField(record, field) {
+    if (record && typeof record.getBool === "function") return Boolean(record.getBool(field));
+    if (record && typeof record.get === "function") return Boolean(record.get(field));
+    return false;
+}
+
+function readIntField(record, field) {
+    if (record && typeof record.getInt === "function") return Number(record.getInt(field) || 0);
+    if (record && typeof record.get === "function") {
+        const val = Number(record.get(field));
+        if (!isNaN(val)) return val;
+    }
+    return 0;
 }
 
 function serializeCategories(categories) {
     return (categories || []).map((c) => ({
         id: c.id,
+        collectionId: "categories",
         name: c.getString("name"),
         slug: c.getString("slug"),
         description: c.getString("description"),
+        parent: c.getString("parent"),
+        image: c.getString("image"),
+        sort_order: readIntField(c, "sort_order"),
+        featured: readBoolField(c, "featured"),
+        show_in_nav: readBoolField(c, "show_in_nav"),
+        accent_color: c.getString("accent_color"),
     }));
 }
 
@@ -413,9 +550,11 @@ module.exports = {
     getMinVariantPrice,
     getMinVariantPricesByProduct,
     renderNavHtml,
+    renderFooterHtml,
     renderProductListHtml,
     buildWebsiteSchema,
     buildProductSchema,
+    buildHomeBodyHtml,
     buildCatalogBodyHtml,
     buildProductBodyHtml,
     serializeCategories,

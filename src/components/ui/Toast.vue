@@ -22,6 +22,8 @@
       >
         <span>{{ toast.message }}</span>
         <button
+          type="button"
+          aria-label="Dismiss notification"
           @click="toastStore.remove(toast.id)"
           class="btn btn-ghost btn-xs btn-circle text-current hover:bg-black/10"
         >

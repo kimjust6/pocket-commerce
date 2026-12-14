@@ -24,8 +24,12 @@
               <router-link to="/shop" class="btn btn-primary btn-lg rounded-xl font-bold px-8 shadow-sm">
                 Shop All Cards
               </router-link>
-              <router-link to="/shop?category=birthday" class="btn btn-outline btn-lg rounded-xl font-bold px-7 border-stone-300 dark:border-stone-700">
-                Birthday Cards
+              <router-link
+                v-if="primaryCategory"
+                :to="`/shop?category=${primaryCategory.slug}`"
+                class="btn btn-outline btn-lg rounded-xl font-bold px-7 border-stone-300 dark:border-stone-700"
+              >
+                {{ primaryCategory.name }}
               </router-link>
             </div>
 
@@ -43,19 +47,19 @@
           <div class="lg:col-span-6 flex justify-center lg:justify-end">
             <div class="relative w-full max-w-md py-6 px-4">
               <!-- Back Left Card -->
-              <div class="hidden sm:block absolute left-0 top-10 w-52 bg-base-100 border border-stone-200/90 dark:border-stone-800 rounded-2xl p-2.5 shadow-md -rotate-6 opacity-90">
+              <div v-if="heroLeftImage" class="hidden sm:block absolute left-0 top-10 w-52 bg-base-100 border border-stone-200/90 dark:border-stone-800 rounded-2xl p-2.5 shadow-md -rotate-6 opacity-90">
                 <img
-                  :src="heroAnimalsImage"
-                  alt="Animals greeting card"
+                  :src="heroLeftImage.src"
+                  :alt="heroLeftImage.alt"
                   class="rounded-xl h-56 w-full object-cover"
                 />
               </div>
 
               <!-- Back Right Card -->
-              <div class="hidden sm:block absolute right-0 top-12 w-52 bg-base-100 border border-stone-200/90 dark:border-stone-800 rounded-2xl p-2.5 shadow-md rotate-6 opacity-90">
+              <div v-if="heroRightImage" class="hidden sm:block absolute right-0 top-12 w-52 bg-base-100 border border-stone-200/90 dark:border-stone-800 rounded-2xl p-2.5 shadow-md rotate-6 opacity-90">
                 <img
-                  :src="heroLoveImage"
-                  alt="Love greeting card"
+                  :src="heroRightImage.src"
+                  :alt="heroRightImage.alt"
                   class="rounded-xl h-56 w-full object-cover"
                 />
               </div>
@@ -124,7 +128,7 @@
     </section>
 
     <!-- Shop by Occasion Section -->
-    <section class="py-16 bg-base-200/60 border-t border-stone-200/70 dark:border-stone-800 transition-colors">
+    <section v-if="featuredCategories.length > 0" class="py-16 bg-base-200/60 border-t border-stone-200/70 dark:border-stone-800 transition-colors">
       <div class="container mx-auto px-4 md:px-8 max-w-7xl">
         <div class="mb-10">
           <h2 class="font-serif text-3xl sm:text-4xl font-bold text-base-content tracking-tight">Shop by Occasion</h2>
@@ -198,33 +202,45 @@ const loadError = ref('')
 const bestSellers = ref([])
 const categories = ref([])
 
-function getCategoryImage(slug, fallbackUrl) {
-  const cat = categories.value.find((c) => c.slug === slug)
+function getCategoryImage(cat) {
   if (cat && cat.image) {
-    return getFileUrl(cat, cat.image) || fallbackUrl
+    return getFileUrl(cat, cat.image) || '/missing-image.svg'
   }
-  return fallbackUrl
+  return '/missing-image.svg'
 }
 
-const heroAnimalsImage = computed(() =>
-  getCategoryImage('animals', '/api/files/categories/79xiog9llkcbd6u/card-animals.webp')
+const primaryCategory = computed(() =>
+  catalogStore.featuredCategories[0] || categories.value[0] || null
 )
-const heroLoveImage = computed(() =>
-  getCategoryImage('love', '/api/files/categories/108izdo9nabniu0/card-love.webp')
-)
-const heroFeaturedImage = '/api/files/products/prd000000000001/hero-greeting-card.webp'
 
-const featuredCategoryDefs = [
-  { name: 'Birthday Cards', slug: 'birthday', fallbackImage: '/api/files/categories/elqkjruu9kbju6r/card-birthday.webp', desc: 'Punny cards for everyone turning a year older.', dotClass: 'bg-amber-500' },
-  { name: 'Animals & Pets', slug: 'animals', fallbackImage: '/api/files/categories/79xiog9llkcbd6u/card-animals.webp', desc: 'Hilarious greetings featuring cute critters.', dotClass: 'bg-emerald-600' },
-  { name: 'Food & Drink', slug: 'food', fallbackImage: '/api/files/categories/qcnp1ahols5vb2i/card-food.webp', desc: 'Deliciously funny cards for foodies.', dotClass: 'bg-primary' },
-  { name: 'Love & Romance', slug: 'love', fallbackImage: '/api/files/categories/108izdo9nabniu0/card-love.webp', desc: 'Romantic puns to make your partner smile.', dotClass: 'bg-rose-500' },
-]
+const heroSideCategories = computed(() => {
+  const withImages = catalogStore.featuredCategories.filter((c) => c.image)
+  const pool = withImages.length >= 2 ? withImages : categories.value.filter((c) => c.image)
+  return pool.filter((c) => c.slug !== primaryCategory.value?.slug).slice(0, 2)
+})
+
+const heroLeftImage = computed(() => {
+  const cat = heroSideCategories.value[0]
+  if (!cat) return null
+  return { src: getCategoryImage(cat), alt: `${cat.name} greeting card` }
+})
+
+const heroRightImage = computed(() => {
+  const cat = heroSideCategories.value[1]
+  if (!cat) return null
+  return { src: getCategoryImage(cat), alt: `${cat.name} greeting card` }
+})
+
+const heroFeaturedImage = computed(() =>
+  bestSellers.value[0]?.primaryImage || '/missing-image.svg'
+)
 
 const featuredCategories = computed(() =>
-  featuredCategoryDefs.map((item) => ({
-    ...item,
-    image: getCategoryImage(item.slug, item.fallbackImage),
+  catalogStore.featuredCategories.map((cat) => ({
+    ...cat,
+    image: getCategoryImage(cat),
+    desc: cat.description || 'Explore handcrafted cards in this collection.',
+    dotClass: cat.accent_color || 'bg-primary',
   }))
 )
 

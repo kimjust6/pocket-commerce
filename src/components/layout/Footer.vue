@@ -36,9 +36,9 @@
         <div class="space-y-3">
           <h4 class="text-xs font-bold uppercase tracking-wider text-base-content">Shop Cards</h4>
           <ul class="space-y-2 text-sm text-base-content/70 font-medium">
-            <li v-for="cat in CATEGORY_LINKS" :key="cat.slug">
+            <li v-for="cat in navCategories" :key="cat.slug">
               <router-link :to="`/shop?category=${cat.slug}`" class="hover:text-primary transition-colors">
-                {{ cat.label }}
+                {{ cat.name }}
               </router-link>
             </li>
           </ul>
@@ -96,9 +96,16 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { Mail, Leaf, Truck } from 'lucide-vue-next'
-import { CATEGORY_LINKS } from '../../constants/navigation'
+import { useCatalogStore } from '../../stores/catalog'
+
+const catalogStore = useCatalogStore()
+const navCategories = computed(() => catalogStore.navCategories)
+
+onMounted(() => {
+  catalogStore.fetchCategories().catch(() => {})
+})
 
 const brandBadges = [
   { label: '100% Recycled Paper', icon: Leaf, iconClass: 'text-secondary' },
