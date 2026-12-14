@@ -154,7 +154,13 @@ function handleHomeRoute(e, deps = {}) {
 
 function handleShopRoute(e, deps = {}) {
     const { app, seo, hooksDir } = resolveDeps(deps);
-    const categorySlug = e.request.url.query().get("category");
+    const query = e.request.url.query();
+    const categorySlug = query.get("category");
+    const rawSort = String(query.get("sort") || "-id");
+    const sort = rawSort === "name" || rawSort === "-name" ? rawSort : "-id";
+    const rawPage = Number(query.get("page") || 1);
+    const perPage = 18;
+    const page = !isNaN(rawPage) && rawPage > 1 ? Math.floor(rawPage) : 1;
     let title = "Shop All Cards";
     let description =
         "Browse handcrafted greeting cards for birthdays, thank you notes, love, foodies, and animal lovers.";
@@ -185,12 +191,18 @@ function handleShopRoute(e, deps = {}) {
     try {
         if (app) {
             products = filterParams
-                ? app.findRecordsByFilter("products", filter, "-id", 60, 0, filterParams)
-                : app.findRecordsByFilter("products", filter, "-id", 60, 0);
+                ? app.findRecordsByFilter("products", filter, sort, 500, 0, filterParams)
+                : app.findRecordsByFilter("products", filter, sort, 500, 0);
         }
     } catch (_) {}
 
-    const bodyHtml = seo.buildCatalogBodyHtml({ categories, title, description, products });
+    const totalItems = products.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
+    const safePage = Math.min(page, totalPages);
+    const startIdx = (safePage - 1) * perPage;
+    const pageProducts = products.slice(startIdx, startIdx + perPage);
+
+    const bodyHtml = seo.buildCatalogBodyHtml({ categories, title, description, products: pageProducts });
 
     const initialRouteData = {
         route: "shop",
@@ -199,16 +211,17 @@ function handleShopRoute(e, deps = {}) {
             search: "",
             minPrice: null,
             maxPrice: null,
-            sort: "-id",
-            perPage: 50,
+            sort,
+            page: safePage,
+            perPage,
         },
         categories: seo.serializeCategories(categories),
         products: {
-            items: seo.serializeProductCards(products.slice(0, 50), categories),
-            page: 1,
-            perPage: 50,
-            totalItems: products.length,
-            totalPages: 1,
+            items: seo.serializeProductCards(pageProducts, categories),
+            page: safePage,
+            perPage,
+            totalItems,
+            totalPages,
         },
     };
 

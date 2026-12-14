@@ -54,7 +54,7 @@ export const useCartStore = defineStore('cart', () => {
         name: product.name,
         slug: product.slug,
         price,
-        image: product.primaryImage || product.images?.[0] || '/card-birthday.webp',
+        image: product.primaryImage || product.images?.[0] || '/missing-image.svg',
         format,
         quantity,
       })

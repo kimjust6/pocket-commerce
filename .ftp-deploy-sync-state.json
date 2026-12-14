@@ -1,7 +1,7 @@
 {
     "description": "DO NOT DELETE THIS FILE. This file is used to keep track of which files have been synced in the most recent deployment. If you delete this file a resync will need to be done (which can take a while) - read more: https://github.com/SamKirkland/FTP-Deploy-Action",
     "version": "1.0.0",
-    "generatedTime": 1797200570813,
+    "generatedTime": 1797205921090,
     "data": [
         {
             "type": "file",
@@ -36,14 +36,20 @@
             "hash": "edc239f0cb4750bb07dc6ff7e00acad4f6395e82068dc4606bc10c416c9c5dd5"
         },
         {
+            "type": "file",
+            "name": "pb_public/missing-image.svg",
+            "size": 1058,
+            "hash": "5242935aed01aec9f6ffaad8bdc97e37986808fee577e4ac4fe3dfd22c3aa429"
+        },
+        {
             "type": "folder",
             "name": "pb_public/js"
         },
         {
             "type": "file",
             "name": "pb_public/index.html",
-            "size": 2790,
-            "hash": "2b6e1bf8b7d12e0fec1ecf6784a399272c18981466ae0ed73b59d4d13dc74c2c"
+            "size": 2798,
+            "hash": "cf1ee3f3f83c33c8490d639ab466a60832d4fb5fa9178af97f6266745b30f1e8"
         },
         {
             "type": "file",
@@ -117,51 +123,75 @@
         },
         {
             "type": "file",
-            "name": "pb_public/assets/paymentService-BxptjbFu.js",
+            "name": "pb_public/assets/trash-2-Dr58EGrX.js",
+            "size": 630,
+            "hash": "172ff3155b36e240046c80e2d45d90850b0df27af03ac3bc86627ab10dccfaaa"
+        },
+        {
+            "type": "file",
+            "name": "pb_public/assets/runtime-core.esm-bundler-CQTXzwqL.js",
+            "size": 65455,
+            "hash": "1b9139ce789da56b96a96e120a396e058d03ff8f2ea41da0a574d713dbdd334a"
+        },
+        {
+            "type": "file",
+            "name": "pb_public/assets/paymentService-qG08Ph62.js",
             "size": 275,
-            "hash": "f7431c9f4b745757711a20e634f8ef31e8b41827e620fc2553f3821991170ae7"
+            "hash": "891d9c7179239e02c5326f8d4eeb6638a074842e6c60e91aef30b529fe53ca84"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/orderService-Cimvoqhv.js",
+            "name": "pb_public/assets/package-BIAJDxn9.js",
+            "size": 361,
+            "hash": "ca339838bcc04afcdb34dad5548a283e6766be2eaac24a51ab86675cf8d410a4"
+        },
+        {
+            "type": "file",
+            "name": "pb_public/assets/orderService-CzGlIsCF.js",
             "size": 766,
-            "hash": "49ae87f02a583f3b845b059cff9ef9d939d832ad37d500b2fddb8e056d3f562e"
+            "hash": "f6ae671cbdc78808393924755b434b9d9518cd7b46b33124f57daefb71ff1d6a"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/index-DnaYwGeY.js",
-            "size": 126357,
-            "hash": "e768c4f1ff72e61c5482d968017e443572d76c53f83d73d5ffe30dfc1940a339"
+            "name": "pb_public/assets/layout-dashboard-CxsqHycB.js",
+            "size": 340,
+            "hash": "6aeaf6f5d3ddd3bf325493223cfe44ae3149f74f8bef4247e24b1ddcbcfcc0ff"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/index-4H2WEYfy.css",
-            "size": 98411,
-            "hash": "68a78d904e3a520d99bfbc0779573e91e908517aafeb327c7ab505b752b37f07"
+            "name": "pb_public/assets/index-D8AcCgJO.css",
+            "size": 107641,
+            "hash": "4e9bbcd48d603dd5a0eeca4e4ff48eecafc2c6a91cf74d1ea16ec331c195eb65"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/createLucideIcon-BC2NIHaa.js",
-            "size": 66627,
-            "hash": "d4405eaadf29a666ada44266af93421c720f1c833a756ba0dd5e4441dc63cb0e"
+            "name": "pb_public/assets/index-B0gDzfxw.js",
+            "size": 130345,
+            "hash": "2d02846000c1f6a30e3dfd7f0be192ae2dcbfa59303c036140acd3d6f2e78be8"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/circle-alert-BZ7DMUe4.js",
-            "size": 250,
-            "hash": "05fb232af23a17b22a4f94454f16f6f090da5ef4e8c5c45063e7e85560bf1d12"
+            "name": "pb_public/assets/circle-alert-CbJo4tkB.js",
+            "size": 239,
+            "hash": "dea1033b5cc7aade1c71137e1f1d3c06790bb362746343d5fb3508aca692e5b6"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/catalog-DW5dJ9VE.js",
+            "name": "pb_public/assets/catalog-B8zMkLRZ.js",
             "size": 2152,
-            "hash": "865d9c438aef549991bf0536d3d1adf4bef8fc914af37fb0f4dc53b4da03a3e7"
+            "hash": "2ae90b1b4eaa0d1d5fd1616c177a47803e1875b9be6e6318254b8f3661fd4bb8"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/address-D4MugYxt.js",
-            "size": 2601,
-            "hash": "d66e9f6c48a4ed402df101d942795e92fb0b446fde576eedf2873a6844a0d6ed"
+            "name": "pb_public/assets/adminService-CeVBMbu8.js",
+            "size": 4221,
+            "hash": "1457b7e17213c3073fad21ff2a271639a5236932f89108d368fd0369c0998b0a"
+        },
+        {
+            "type": "file",
+            "name": "pb_public/assets/address-DkPqUaei.js",
+            "size": 2609,
+            "hash": "34cead8db7ded6f530ecedeac39dc77c3a55b3c207d95682253ccc88a720e2cf"
         },
         {
             "type": "file",
@@ -171,105 +201,159 @@
         },
         {
             "type": "file",
-            "name": "pb_public/assets/ShopView-B2gw8M1q.js",
-            "size": 7125,
-            "hash": "ae3bf971a529721fb59d443663ee203305b4d390e5cd734f96bece3ef510ca60"
+            "name": "pb_public/assets/ShopView-wmJhI5YT.js",
+            "size": 7133,
+            "hash": "7ee121360fec8c4b4b442f78b2b06198e6b6598dda0558f51280f10ab12749d6"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/RegisterView-CY-PkugL.js",
-            "size": 2809,
-            "hash": "680e016f9e4250a4fd62557e68e4be0fd9bf04ff85c30aeee84dc6858f24e997"
+            "name": "pb_public/assets/RegisterView-DGFpZwUy.js",
+            "size": 2817,
+            "hash": "854d33017211ffa581eec051e53581a56ff0cb4a09eaeef78f0a2643320b2ca5"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/ProfileView-C0X095VF.js",
-            "size": 5783,
-            "hash": "c7c28a23977a64ab3ecc74c4e6f2f8718c4b9e19bb8c04744c16aa1c70d2c4c6"
+            "name": "pb_public/assets/ProfileView-BgRt07O3.js",
+            "size": 5791,
+            "hash": "fe3d74777fbf18c7294e614140a3de94e1baf4a6a7ab8e3a533817fcff418110"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/ProductDetailView-DJPA6nLn.js",
-            "size": 14923,
-            "hash": "ad0fa92ed53717eda1fb78807d83c44a08dfb13fe99583222337cee13d7a0265"
+            "name": "pb_public/assets/ProductDetailView-EYU6yNoN.js",
+            "size": 13186,
+            "hash": "e75076bdded87fc055c8d81304e720152ae536cefb3d5b564b4c7d9782ca1bee"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/ProductCardSkeleton-BxyFLruO.js",
-            "size": 3840,
-            "hash": "866dc9d49e6c2fab5e94a5523598160df55c4ba53162ba715c88bb7a18fa7491"
+            "name": "pb_public/assets/ProductCardSkeleton-DP8-4Ew9.js",
+            "size": 4157,
+            "hash": "80648b55ca228c3b68225ed38e941983416b2345088dbc714a762973c8659634"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/OrderSummary-DFK_dKaX.js",
-            "size": 2736,
-            "hash": "806e0b47cbe60627a72955358fea972af66606586ed3cee3ebc5bfe929e227bf"
+            "name": "pb_public/assets/OrderSummary-D9FGDONS.js",
+            "size": 2739,
+            "hash": "6687a26fab10afa135035c1dd6a428c8c554c78b85540b69ba740dca141449ed"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/NotFoundView-uhNoP3JO.js",
-            "size": 1225,
-            "hash": "98f8861308d8bd953e548c4618ae9aebaa1ef91403fd021b16b2b70d9c0a6aff"
+            "name": "pb_public/assets/NotFoundView-DA1L3hFM.js",
+            "size": 1233,
+            "hash": "2bb810cc09bd34297db008b96b8fd83d2f7732795b1360f980e99d1256f94dbd"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/LoginView-B0mEI85B.js",
-            "size": 2101,
-            "hash": "3640bb91bd672c881bfc0a60ad33e911bc8ee232425167bfd72225a78b24d4f5"
+            "name": "pb_public/assets/Modal-B6qSVYhc.js",
+            "size": 2000,
+            "hash": "a1668fe6d9053d1b987047a5955df644158bfba7fc90a75ee169c2dc04909212"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/HomeView-pdh0QLj5.js",
-            "size": 9451,
-            "hash": "f1c930244c658c8c8eb33ebdee7d6e7f64e9be7326cdd53bdb98c6e096e8628f"
+            "name": "pb_public/assets/LoginView-CuM-lelR.js",
+            "size": 2114,
+            "hash": "1af6aa79935bbd2476a9ba8cf15a099ebb80afb2061e435f91e2df1d02cf8025"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/CheckoutView-BGWITgUu.js",
-            "size": 15057,
-            "hash": "6d1a4f45c06b12711eca52baa8aa18e7a78e62178587cdf2d83e8673bac196de"
+            "name": "pb_public/assets/HomeView-D-p8FRJF.js",
+            "size": 9454,
+            "hash": "96c1e0966190cdcb448be6b0de5824f913006aadb3d6366225e1b60a53d9eaea"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/CheckoutSuccessView-B-0ddOKw.js",
-            "size": 4018,
-            "hash": "e9ab8da604c7af3b7a5477941421de45ba3ee9f55f6132e504918777ba710ddc"
+            "name": "pb_public/assets/CheckoutView-vJ6ROsT7.js",
+            "size": 15075,
+            "hash": "92ee2c1ddbc3d72d900123ea0801de8e58da9800afbd7467b22579cb8f298ee9"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/CartView-DBtfGdO5.js",
-            "size": 2260,
-            "hash": "b66e551588c25d047501ab0a31ea22467596a61e12e38ef9f06b327ecb31a174"
+            "name": "pb_public/assets/CheckoutSuccessView-CTxmAkzI.js",
+            "size": 4021,
+            "hash": "80661a1d908b4721bed29d50ac67312c42af89bf8b9a770611e48f7e3465ea4b"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/Breadcrumbs-XxP5exl4.js",
-            "size": 708,
-            "hash": "a97f6120dd93a20ee016e40a60b72453f3d3b81bd887c48dad980380807de052"
+            "name": "pb_public/assets/CartView-C44HTjU3.js",
+            "size": 2273,
+            "hash": "04ba98abf748aded7f5d2b7dcca2ace7425ca3b0e55b786c12e285c9588418ca"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/AuthCardLayout-3HEUOpUy.js",
-            "size": 3515,
-            "hash": "054f8d7b0c5164de7526359d7afb933bc19475f760afd439e4e55680f3d92c8d"
+            "name": "pb_public/assets/Breadcrumbs-CI9DuGH0.js",
+            "size": 721,
+            "hash": "a9a1c0d3fc11da52804464ed09e977affff3662687111ea9261af223506ceb60"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/AddressesView-DjMowm2j.js",
-            "size": 8765,
-            "hash": "7a159c5588a1c50ece7d3e893a46dff48d7e0c8afc8172ef41410d4234ad3259"
+            "name": "pb_public/assets/AuthCardLayout-B_wwki8D.js",
+            "size": 3513,
+            "hash": "c934ddfc170f432ee21104c067cc6cbba40d43cc02ad668692d2e14905c850ec"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/AccountView-CN_WWaZS.js",
-            "size": 9000,
-            "hash": "6ed3c2a2f1205c20d97974385e336574b3f689d1af9fa6a17a66e7cefbd4580f"
+            "name": "pb_public/assets/AdminProductsView-BQLACsKn.js",
+            "size": 13818,
+            "hash": "40efbdba1f2c3eac06f7c97af20b9dfd0112689560dcc0b53109c161ae44dbe5"
         },
         {
             "type": "file",
-            "name": "pb_public/assets/AccountLayout-Cms0LV9-.js",
-            "size": 3277,
-            "hash": "49e175983a3d43894bfaf184d9c9518a98f784e0f16f906d8000132dbcbb36f5"
+            "name": "pb_public/assets/AdminOrdersView-BiFv2976.js",
+            "size": 9739,
+            "hash": "7d525467389b1f74447a4b9fedbec5f1f2a3800646e37a90c008065c9d60e6ce"
+        },
+        {
+            "type": "file",
+            "name": "pb_public/assets/AdminLayout-J78Tp-KW.js",
+            "size": 3745,
+            "hash": "a108584232aeb0f928a5829ada288bb0e6047f0c3db54ecd0f033f84483afb9a"
+        },
+        {
+            "type": "file",
+            "name": "pb_public/assets/AdminDashboardView-B6v-8rq_.js",
+            "size": 6482,
+            "hash": "d04b830f08a77300f5c819bfe1ee8fbbdd3aec6fba5f73b70485d9259633d4a8"
+        },
+        {
+            "type": "file",
+            "name": "pb_public/assets/AdminCustomersView-CVsX-Ywc.js",
+            "size": 3731,
+            "hash": "e5a61b9061a0b1829127a83dff5850ab9faa03989c2d87f2a70023e567fbd24e"
+        },
+        {
+            "type": "file",
+            "name": "pb_public/assets/AdminCouponsView-BXdP-c-A.js",
+            "size": 7646,
+            "hash": "bdcd6d3104bbd51b2df29a0c51cc38051b090e63be1d1e21cd1b563d6fa83a2d"
+        },
+        {
+            "type": "file",
+            "name": "pb_public/assets/AdminCategoriesView-DySrLUjf.js",
+            "size": 5171,
+            "hash": "c9404c0a68eeeb24ce5ae1367d47569c249d83fd7647ceff0df5286a1321a09f"
+        },
+        {
+            "type": "file",
+            "name": "pb_public/assets/AddressesView-CTPlPrxj.js",
+            "size": 8778,
+            "hash": "e4093f31f90e9a8b7a778a4e9aa1fc4da6308aea596cb5d7b839b4806c220936"
+        },
+        {
+            "type": "file",
+            "name": "pb_public/assets/AccountView-DzRq0duw.js",
+            "size": 8729,
+            "hash": "f28ec7f95e2e03ada78e1106bf4548d40a1fc6b2bd8600eacf4f9b80b31993d4"
+        },
+        {
+            "type": "file",
+            "name": "pb_public/assets/AccountLayout-CyeV6Mrq.js",
+            "size": 3045,
+            "hash": "a74a14f5326246865c655a869c819a9e82a225d1ef5bc32f00f79d779b5f20b7"
+        },
+        {
+            "type": "file",
+            "name": "pb_migrations/1796000000_admin_portal_roles_and_rules.js",
+            "size": 2670,
+            "hash": "fc9775589d8dff700d5fc0a67aa0978d4f1de33d231e57918a455f1b4aea3137"
         },
         {
             "type": "file",
@@ -343,6 +427,12 @@
         },
         {
             "type": "file",
+            "name": "pb_hooks/admin.pb.js",
+            "size": 3243,
+            "hash": "2174f947caff00769c900181d177c19b78dbb2c09488aed1acd3005ac2369446"
+        },
+        {
+            "type": "file",
             "name": "pb_hooks/lib/stripe.js",
             "size": 6122,
             "hash": "c5e714f86b18d20dd1765861c93b60804b4bd68c918b1c2661d22015c1572cd9"
@@ -350,14 +440,14 @@
         {
             "type": "file",
             "name": "pb_hooks/lib/seoHandlers.js",
-            "size": 10331,
-            "hash": "ab84f31f8309a044d67a8d283c1891758965e7d968225691ca166b2c3af820a0"
+            "size": 10343,
+            "hash": "552259f8384ab6de20074a494048500df503681bc5ef7733a41d4f04a0083d37"
         },
         {
             "type": "file",
             "name": "pb_hooks/lib/seo.js",
-            "size": 13669,
-            "hash": "cb129d1c9157213b305be078e49d25d696256115d1c41f03dd286854c0456532"
+            "size": 14666,
+            "hash": "70769d9d2d603d9d00b6145557683dd29769c29f57b80694807565a4b376985d"
         },
         {
             "type": "file",
@@ -382,6 +472,12 @@
             "name": "pb_hooks/lib/banano.js",
             "size": 2033,
             "hash": "7428865093d77e974781689c82b5d2b929a4a03d2627d3e64d5bb58c04b54a5a"
+        },
+        {
+            "type": "file",
+            "name": "pb_hooks/lib/admin.js",
+            "size": 3220,
+            "hash": "cec4d146afd6557cb8fdd502f41908ca2f2b7cf9d0659670d93d1f394bf5d426"
         },
         {
             "type": "file",

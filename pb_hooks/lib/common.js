@@ -230,7 +230,7 @@ module.exports = {
                         totalPrice += itemTotal;
 
                         const imagesArray = product.getStringSlice("images");
-                        let imageUrl = "/card-birthday.webp";
+                        let imageUrl = "/missing-image.svg";
                         if (imagesArray && imagesArray.length > 0) {
                             const img = imagesArray[0];
                             const cleanImg = (img || '').split('"').join('').trim();

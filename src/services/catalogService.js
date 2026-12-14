@@ -1,6 +1,6 @@
 import { pb, getFileUrl } from './pbClient'
 
-const DEFAULT_PRODUCT_IMAGE = '/card-birthday.webp'
+const DEFAULT_PRODUCT_IMAGE = '/missing-image.svg'
 const DEFAULT_PRODUCT_PRICE = 4.99
 
 /**

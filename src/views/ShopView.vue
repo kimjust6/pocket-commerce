@@ -10,7 +10,7 @@
               Greeting Cards Collection
             </h1>
             <p class="text-xs text-base-content/60 mt-1">
-              Showing {{ products.length }} handcrafted designs
+              Showing {{ products.length }} of {{ totalItems }} handcrafted designs
             </p>
           </div>
 
@@ -19,7 +19,7 @@
             <span class="text-xs font-semibold text-base-content/70">Sort by:</span>
             <select
               v-model="selectedSort"
-              @change="fetchData"
+              @change="setSort(selectedSort)"
               class="select select-bordered select-sm rounded-xl text-xs bg-base-100"
             >
               <option v-for="opt in sortOptions" :key="opt.value" :value="opt.value">
@@ -40,11 +40,11 @@
           </span>
           <span v-if="searchQuery" class="badge badge-primary gap-1 text-xs py-2">
             Search: "{{ searchQuery }}"
-            <button @click="searchQuery = ''; fetchData()">✕</button>
+            <button @click="clearSearch">✕</button>
           </span>
           <span v-if="minPrice || maxPrice" class="badge badge-primary gap-1 text-xs py-2">
             Price: ${{ minPrice || 0 }} - ${{ maxPrice || 'max' }}
-            <button @click="minPrice = null; maxPrice = null; fetchData()">✕</button>
+            <button @click="clearPriceFilter">✕</button>
           </span>
           <button
             @click="clearAllFilters"
@@ -113,7 +113,7 @@
               </div>
             </div>
             <button
-              @click="fetchData"
+              @click="applyPriceFilter"
               class="btn btn-outline btn-sm w-full rounded-xl font-bold text-xs"
             >
               Apply Filter
@@ -147,8 +147,62 @@
           </div>
 
           <!-- Products Grid -->
-          <div v-else class="grid grid-cols-2 md:grid-cols-3 gap-6">
-            <ProductCard v-for="card in products" :key="card.id" :product="card" />
+          <div v-else class="space-y-8">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-6">
+              <ProductCard v-for="card in products" :key="card.id" :product="card" />
+            </div>
+
+            <!-- Pagination -->
+            <nav
+              v-if="totalPages > 1"
+              aria-label="Shop pagination"
+              class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-stone-200/80 dark:border-stone-800"
+            >
+              <p class="text-xs text-base-content/60">
+                Page {{ currentPage }} of {{ totalPages }}
+              </p>
+
+              <div class="join">
+                <button
+                  type="button"
+                  class="join-item btn btn-sm btn-outline border-stone-300 dark:border-stone-700"
+                  :disabled="currentPage <= 1"
+                  aria-label="Previous page"
+                  @click="goToPage(currentPage - 1)"
+                >
+                  Prev
+                </button>
+
+                <template v-for="(item, idx) in paginationItems" :key="`p-${idx}-${item}`">
+                  <span
+                    v-if="item === '...'"
+                    class="join-item btn btn-sm btn-disabled bg-base-100 border-stone-300 dark:border-stone-700"
+                  >
+                    ...
+                  </span>
+                  <button
+                    v-else
+                    type="button"
+                    class="join-item btn btn-sm"
+                    :class="item === currentPage ? 'btn-primary font-bold' : 'btn-outline border-stone-300 dark:border-stone-700'"
+                    :aria-current="item === currentPage ? 'page' : undefined"
+                    @click="goToPage(item)"
+                  >
+                    {{ item }}
+                  </button>
+                </template>
+
+                <button
+                  type="button"
+                  class="join-item btn btn-sm btn-outline border-stone-300 dark:border-stone-700"
+                  :disabled="currentPage >= totalPages"
+                  aria-label="Next page"
+                  @click="goToPage(currentPage + 1)"
+                >
+                  Next
+                </button>
+              </div>
+            </nav>
           </div>
         </main>
       </div>
@@ -157,7 +211,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { Search } from 'lucide-vue-next'
 import { useCatalogStore } from '../stores/catalog'
@@ -172,6 +226,8 @@ const catalogStore = useCatalogStore()
 const loading = ref(true)
 const loadError = ref('')
 const products = ref([])
+const totalItems = ref(0)
+const totalPages = ref(1)
 const categories = ref([])
 
 const {
@@ -180,8 +236,14 @@ const {
   minPrice,
   maxPrice,
   selectedSort,
+  currentPage,
   syncFromQuery,
   setCategory,
+  setPage,
+  setSort,
+  applyPriceFilter,
+  clearSearch,
+  clearPriceFilter,
   clearAllFilters,
   toQueryOptions,
 } = useProductFilters()
@@ -192,17 +254,48 @@ const sortOptions = [
   { value: '-name', label: 'Name: Z to A' },
 ]
 
+const paginationItems = computed(() => {
+  const total = totalPages.value
+  const current = currentPage.value
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1)
+  }
+
+  const items = [1]
+  if (current > 3) items.push('...')
+  const start = Math.max(2, current - 1)
+  const end = Math.min(total - 1, current + 1)
+  for (let p = start; p <= end; p++) {
+    items.push(p)
+  }
+  if (current < total - 2) items.push('...')
+  items.push(total)
+  return items
+})
+
 async function fetchData() {
   loading.value = true
   loadError.value = ''
   try {
     const res = await catalogStore.fetchProducts(toQueryOptions())
-    if (res) products.value = res.items
+    if (res) {
+      products.value = res.items || []
+      totalItems.value = Number(res.totalItems ?? products.value.length)
+      totalPages.value = Math.max(1, Number(res.totalPages || 1))
+    }
   } catch (err) {
     console.error('Error loading shop products:', err)
     loadError.value = 'Could not load greeting cards. Please try again.'
   } finally {
     loading.value = false
+  }
+}
+
+function goToPage(page) {
+  if (page < 1 || page > totalPages.value || page === currentPage.value) return
+  setPage(page)
+  if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+    window.scrollTo(0, 0)
   }
 }
 

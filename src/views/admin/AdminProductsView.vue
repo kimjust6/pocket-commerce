@@ -354,7 +354,7 @@ function debouncedLoad() {
 
 function productThumbnail(product) {
   const firstImg = Array.isArray(product.images) ? product.images[0] : product.images
-  return getFileUrl(product, firstImg) || '/card-birthday.webp'
+  return getFileUrl(product, firstImg) || '/missing-image.svg'
 }
 
 function productStatusClass(status) {

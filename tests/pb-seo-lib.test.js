@@ -162,8 +162,8 @@ describe('pb_hooks/lib/seo.js', () => {
       '/api/files/products/prd_file/back.webp',
     ])
     expect(serialized[0].primaryImage).toBe('/api/files/products/prd_file/front.webp')
-    expect(serialized[1].images).toEqual(['/card-birthday.webp'])
-    expect(serialized[1].primaryImage).toBe('/card-birthday.webp')
+    expect(serialized[1].images).toEqual(['/missing-image.svg'])
+    expect(serialized[1].primaryImage).toBe('/missing-image.svg')
   })
 })
 

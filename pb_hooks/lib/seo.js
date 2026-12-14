@@ -2,7 +2,7 @@ const SITE_NAME = "Pocket Commerce";
 const DEFAULT_DESCRIPTION =
     "Explore our collection of funny, thoughtful, and custom-illustrated cards printed locally on 100% recycled paper stock.";
 const DEFAULT_IMAGE = "/og-image.webp";
-const DEFAULT_PRODUCT_IMAGE = "/card-birthday.webp";
+const DEFAULT_PRODUCT_IMAGE = "/missing-image.svg";
 
 function escapeHtml(str) {
     return String(str || "")

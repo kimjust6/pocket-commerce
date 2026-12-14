@@ -45,7 +45,7 @@
               <!-- Back Left Card -->
               <div class="hidden sm:block absolute left-0 top-10 w-52 bg-base-100 border border-stone-200/90 dark:border-stone-800 rounded-2xl p-2.5 shadow-md -rotate-6 opacity-90">
                 <img
-                  src="/card-animals.webp"
+                  :src="heroAnimalsImage"
                   alt="Animals greeting card"
                   class="rounded-xl h-56 w-full object-cover"
                 />
@@ -54,7 +54,7 @@
               <!-- Back Right Card -->
               <div class="hidden sm:block absolute right-0 top-12 w-52 bg-base-100 border border-stone-200/90 dark:border-stone-800 rounded-2xl p-2.5 shadow-md rotate-6 opacity-90">
                 <img
-                  src="/card-love.webp"
+                  :src="heroLoveImage"
                   alt="Love greeting card"
                   class="rounded-xl h-56 w-full object-cover"
                 />
@@ -64,7 +64,7 @@
               <div class="relative z-10 mx-auto w-72 sm:w-80 bg-base-100 border border-stone-200/90 dark:border-stone-800 rounded-3xl shadow-xl p-3.5 hover:-translate-y-1 transition-transform duration-300">
                 <div class="overflow-hidden rounded-2xl bg-base-200">
                   <img
-                    src="/hero-greeting-card.webp"
+                    :src="heroFeaturedImage"
                     alt="Featured Card"
                     class="h-72 w-full object-cover"
                   />
@@ -185,9 +185,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { Leaf, Palette, Truck } from 'lucide-vue-next'
 import { useCatalogStore } from '../stores/catalog'
+import { getFileUrl } from '../services/pbClient'
 import ProductCard from '../components/products/ProductCard.vue'
 import ProductCardSkeleton from '../components/products/ProductCardSkeleton.vue'
 
@@ -197,12 +198,35 @@ const loadError = ref('')
 const bestSellers = ref([])
 const categories = ref([])
 
-const featuredCategories = [
-  { name: 'Birthday Cards', slug: 'birthday', image: '/card-birthday.webp', desc: 'Punny cards for everyone turning a year older.', dotClass: 'bg-amber-500' },
-  { name: 'Animals & Pets', slug: 'animals', image: '/card-animals.webp', desc: 'Hilarious greetings featuring cute critters.', dotClass: 'bg-emerald-600' },
-  { name: 'Food & Drink', slug: 'food', image: '/card-food.webp', desc: 'Deliciously funny cards for foodies.', dotClass: 'bg-primary' },
-  { name: 'Love & Romance', slug: 'love', image: '/card-love.webp', desc: 'Romantic puns to make your partner smile.', dotClass: 'bg-rose-500' },
+function getCategoryImage(slug, fallbackUrl) {
+  const cat = categories.value.find((c) => c.slug === slug)
+  if (cat && cat.image) {
+    return getFileUrl(cat, cat.image) || fallbackUrl
+  }
+  return fallbackUrl
+}
+
+const heroAnimalsImage = computed(() =>
+  getCategoryImage('animals', '/api/files/categories/79xiog9llkcbd6u/card-animals.webp')
+)
+const heroLoveImage = computed(() =>
+  getCategoryImage('love', '/api/files/categories/108izdo9nabniu0/card-love.webp')
+)
+const heroFeaturedImage = '/api/files/products/prd000000000001/hero-greeting-card.webp'
+
+const featuredCategoryDefs = [
+  { name: 'Birthday Cards', slug: 'birthday', fallbackImage: '/api/files/categories/elqkjruu9kbju6r/card-birthday.webp', desc: 'Punny cards for everyone turning a year older.', dotClass: 'bg-amber-500' },
+  { name: 'Animals & Pets', slug: 'animals', fallbackImage: '/api/files/categories/79xiog9llkcbd6u/card-animals.webp', desc: 'Hilarious greetings featuring cute critters.', dotClass: 'bg-emerald-600' },
+  { name: 'Food & Drink', slug: 'food', fallbackImage: '/api/files/categories/qcnp1ahols5vb2i/card-food.webp', desc: 'Deliciously funny cards for foodies.', dotClass: 'bg-primary' },
+  { name: 'Love & Romance', slug: 'love', fallbackImage: '/api/files/categories/108izdo9nabniu0/card-love.webp', desc: 'Romantic puns to make your partner smile.', dotClass: 'bg-rose-500' },
 ]
+
+const featuredCategories = computed(() =>
+  featuredCategoryDefs.map((item) => ({
+    ...item,
+    image: getCategoryImage(item.slug, item.fallbackImage),
+  }))
+)
 
 const features = [
   {

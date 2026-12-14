@@ -519,7 +519,7 @@ describe('Security: pb_hooks/seo.pb.js XSS and filter injection', () => {
       'products',
       "status = 'active'",
       '-id',
-      60,
+      500,
       0
     )
   })
