@@ -9,6 +9,12 @@ export function setMetaTag(attrName, attrValue, content, doc = typeof document !
   el.setAttribute('content', content)
 }
 
+export function removeMetaTag(attrName, attrValue, doc = typeof document !== 'undefined' ? document : null) {
+  if (!doc) return
+  const el = doc.head.querySelector(`meta[${attrName}="${attrValue}"]`)
+  if (el) el.remove()
+}
+
 export function setCanonicalLink(url, doc = typeof document !== 'undefined' ? document : null) {
   if (!doc) return
   let link = doc.head.querySelector('link[rel="canonical"]')

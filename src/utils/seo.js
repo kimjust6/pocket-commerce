@@ -1,9 +1,12 @@
-import { setMetaTag, setCanonicalLink, setJsonLd } from './seoDom'
+import { setMetaTag, removeMetaTag, setCanonicalLink, setJsonLd } from './seoDom'
 
 const SITE_NAME = 'Pocket Commerce'
 const DEFAULT_DESCRIPTION =
   'Explore our collection of funny, thoughtful, and custom-illustrated cards printed locally on 100% recycled paper stock.'
 const DEFAULT_IMAGE = '/og-image.webp'
+const DEFAULT_IMAGE_TYPE = 'image/webp'
+const DEFAULT_IMAGE_WIDTH = '1200'
+const DEFAULT_IMAGE_HEIGHT = '630'
 
 export function resolveAbsoluteUrl(pathOrUrl, origin) {
   if (!pathOrUrl) return origin || ''
@@ -100,6 +103,15 @@ export function updateSeoMeta({
   setMetaTag('property', 'og:url', canonicalUrl)
   setMetaTag('property', 'og:image', imageUrl)
   setMetaTag('property', 'og:image:alt', resolvedImageAlt)
+  if (image === DEFAULT_IMAGE) {
+    setMetaTag('property', 'og:image:type', DEFAULT_IMAGE_TYPE)
+    setMetaTag('property', 'og:image:width', DEFAULT_IMAGE_WIDTH)
+    setMetaTag('property', 'og:image:height', DEFAULT_IMAGE_HEIGHT)
+  } else {
+    removeMetaTag('property', 'og:image:type')
+    removeMetaTag('property', 'og:image:width')
+    removeMetaTag('property', 'og:image:height')
+  }
 
   setMetaTag('name', 'twitter:card', 'summary_large_image')
   setMetaTag('name', 'twitter:title', fullTitle)

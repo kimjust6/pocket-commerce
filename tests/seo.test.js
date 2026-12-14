@@ -61,14 +61,21 @@ describe('SEO Utility', () => {
       jsonLd: buildWebsiteJsonLd('https://pocket.example'),
     })
     expect(document.head.querySelector('script#seo-json-ld')).not.toBeNull()
+    expect(document.head.querySelector('meta[property="og:image:type"]').getAttribute('content')).toBe('image/webp')
+    expect(document.head.querySelector('meta[property="og:image:width"]').getAttribute('content')).toBe('1200')
+    expect(document.head.querySelector('meta[property="og:image:height"]').getAttribute('content')).toBe('630')
 
     updateSeoMeta({
       title: 'Cart',
+      image: '/card-birthday.webp',
       robots: 'noindex, nofollow',
       jsonLd: null,
     })
     expect(document.head.querySelector('script#seo-json-ld')).toBeNull()
     expect(document.head.querySelector('meta[name="robots"]').getAttribute('content')).toBe('noindex, nofollow')
+    expect(document.head.querySelector('meta[property="og:image:type"]')).toBeNull()
+    expect(document.head.querySelector('meta[property="og:image:width"]')).toBeNull()
+    expect(document.head.querySelector('meta[property="og:image:height"]')).toBeNull()
   })
 })
 

@@ -2,6 +2,9 @@ const SITE_NAME = "Pocket Commerce";
 const DEFAULT_DESCRIPTION =
     "Explore our collection of funny, thoughtful, and custom-illustrated cards printed locally on 100% recycled paper stock.";
 const DEFAULT_IMAGE = "/og-image.webp";
+const DEFAULT_IMAGE_TYPE = "image/webp";
+const DEFAULT_IMAGE_WIDTH = "1200";
+const DEFAULT_IMAGE_HEIGHT = "630";
 const DEFAULT_PRODUCT_IMAGE = "/missing-image.svg";
 
 function escapeHtml(str) {
@@ -88,7 +91,9 @@ function renderSeoHtml(originOrEvent, hooksDir, opts) {
     const robots = opts.robots || "index, follow";
     const type = opts.type || "website";
     const canonicalUrl = resolveUrl(opts.canonicalPath || "/", origin);
-    const imageUrl = resolveUrl(opts.image || DEFAULT_IMAGE, origin);
+    const resolvedImage = opts.image || DEFAULT_IMAGE;
+    const isDefaultImage = resolvedImage === DEFAULT_IMAGE;
+    const imageUrl = resolveUrl(resolvedImage, origin);
     const imageAlt = opts.imageAlt || fullTitle;
 
     const headTags = [
@@ -104,12 +109,21 @@ function renderSeoHtml(originOrEvent, hooksDir, opts) {
         `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
         `<meta property="og:image" content="${escapeHtml(imageUrl)}" />`,
         `<meta property="og:image:alt" content="${escapeHtml(imageAlt)}" />`,
+    ];
+    if (isDefaultImage) {
+        headTags.push(
+            `<meta property="og:image:type" content="${DEFAULT_IMAGE_TYPE}" />`,
+            `<meta property="og:image:width" content="${DEFAULT_IMAGE_WIDTH}" />`,
+            `<meta property="og:image:height" content="${DEFAULT_IMAGE_HEIGHT}" />`
+        );
+    }
+    headTags.push(
         `<meta name="twitter:card" content="summary_large_image" />`,
         `<meta name="twitter:title" content="${escapeHtml(fullTitle)}" />`,
         `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
         `<meta name="twitter:image" content="${escapeHtml(imageUrl)}" />`,
-        `<meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}" />`,
-    ];
+        `<meta name="twitter:image:alt" content="${escapeHtml(imageAlt)}" />`
+    );
 
     if (opts.jsonLd) {
         const safeJson = JSON.stringify(opts.jsonLd).replace(/</g, "\\u003c");
