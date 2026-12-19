@@ -17,18 +17,22 @@ routerUse((e) => {
         const devWs = isDev ? " ws://localhost:5173" : "";
 
         const path = String(e?.request?.url?.path || e?.request?.url || "");
+        if (path === "/api/oauth2-redirect" && String(e?.request?.method || "").toUpperCase() === "GET") {
+            const rawQuery = String(e?.request?.url?.rawQuery || "");
+            return e.redirect(302, rawQuery ? `/login?${rawQuery}` : "/login");
+        }
         if (!path.startsWith("/_")) {
             header.set(
                 "Content-Security-Policy",
                 [
                     "default-src 'self'",
-                    `script-src 'self' 'unsafe-inline'${devOrigin} https://js.stripe.com`,
+                    `script-src 'self' 'unsafe-inline'${devOrigin} https://js.stripe.com https://static.cloudflareinsights.com`,
                     "frame-src 'self' https://js.stripe.com https://checkout.stripe.com https://accounts.google.com",
                     "frame-ancestors 'self'",
                     "img-src 'self' data: blob: https://*.stripe.com https://lh3.googleusercontent.com",
-                    `connect-src 'self'${devOrigin}${devWs} https://api.stripe.com https://checkout.stripe.com https://accounts.google.com`,
-                    `style-src 'self' 'unsafe-inline'${devOrigin}`,
-                    "font-src 'self' data:",
+                    `connect-src 'self'${devOrigin}${devWs} https://api.stripe.com https://checkout.stripe.com https://accounts.google.com https://cloudflareinsights.com`,
+                    `style-src 'self' 'unsafe-inline'${devOrigin} https://fonts.googleapis.com`,
+                    "font-src 'self' data: https://fonts.gstatic.com",
                     "object-src 'none'",
                     "base-uri 'self'",
                     "form-action 'self' https://checkout.stripe.com https://accounts.google.com",

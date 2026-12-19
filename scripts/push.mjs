@@ -96,26 +96,10 @@ if (isMain) {
     const nodeBin = findCompatibleNodeBinary()
     const env = buildChildEnv(nodeBin)
 
-    run(nodeBin, ['scripts/patch-phio.mjs'], env)
     run(npmCmd, ['run', 'check'], env)
     run(npmCmd, ['test'], env)
     run(npmCmd, ['run', 'build'], env)
 
-    const { include, exclude } = getProdSyncArgs(env)
     const extraArgs = process.argv.slice(2)
-
-    run(
-        nodeBin,
-        [
-            './node_modules/tsx/dist/cli.mjs',
-            './node_modules/phio/src/cli.ts',
-            'deploy',
-            ...extraArgs,
-            '-i',
-            include.join(','),
-            '-e',
-            exclude.join(','),
-        ],
-        env
-    )
+    run('pockethost', ['deploy', '-e', 'pb_migrations/*.db*', '--restart', ...extraArgs], env)
 }

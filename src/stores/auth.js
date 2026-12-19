@@ -5,6 +5,8 @@ import { DEFAULT_AVATAR_URL } from '../utils/avatar'
 import {
   loginWithPassword,
   loginWithOAuth2,
+  loginWithOAuth2Code,
+  startOAuth2Redirect,
   registerUser,
   updateUserRecord,
 } from '../services/authService'
@@ -38,10 +40,23 @@ export const useAuthStore = defineStore('auth', () => {
     return authData
   }
 
-  async function loginWithProvider(provider = 'google') {
-    const authData = await loginWithOAuth2(provider)
+  async function startOAuth2Login(provider = 'google', options = {}) {
+    return await startOAuth2Redirect(provider, options)
+  }
+
+  async function completeOAuth2Login(payload) {
+    const authData = await loginWithOAuth2Code(payload)
     user.value = authData.record
     token.value = authData.token
+    return authData
+  }
+
+  async function loginWithProvider(provider = 'google') {
+    const authData = await loginWithOAuth2(provider)
+    if (authData?.record) {
+      user.value = authData.record
+      token.value = authData.token
+    }
     return authData
   }
 
@@ -74,6 +89,8 @@ export const useAuthStore = defineStore('auth', () => {
     isAdmin,
     avatarUrl,
     login,
+    startOAuth2Login,
+    completeOAuth2Login,
     loginWithProvider,
     loginWithGoogle,
     register,

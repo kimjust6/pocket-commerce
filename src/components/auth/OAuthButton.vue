@@ -13,6 +13,7 @@
 
 <script setup>
 import { ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 
 const props = defineProps({
@@ -35,18 +36,18 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['success', 'error'])
+const route = useRoute()
 const authStore = useAuthStore()
 const loading = ref(false)
 
 async function handleOAuth() {
   loading.value = true
   try {
-    const authData = await authStore.loginWithProvider(props.provider)
-    emit('success', authData)
+    const redirectAfterLogin = route.query.redirect ? String(route.query.redirect) : '/account'
+    await authStore.startOAuth2Login(props.provider, { redirectAfterLogin })
   } catch (err) {
     console.error(`${props.providerName} OAuth error:`, err)
     emit('error', err?.message || `${props.providerName} authentication failed or was canceled.`)
-  } finally {
     loading.value = false
   }
 }

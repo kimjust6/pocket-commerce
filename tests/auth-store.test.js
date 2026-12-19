@@ -15,6 +15,8 @@ const mockPb = {
 const mockGetFileUrl = vi.fn((record, filename) => `/files/${record.id}/${filename}`)
 const mockLoginWithPassword = vi.fn()
 const mockLoginWithOAuth2 = vi.fn()
+const mockLoginWithOAuth2Code = vi.fn()
+const mockStartOAuth2Redirect = vi.fn()
 const mockRegisterUser = vi.fn()
 const mockUpdateUserRecord = vi.fn()
 
@@ -26,6 +28,8 @@ vi.mock('../src/services/pbClient', () => ({
 vi.mock('../src/services/authService', () => ({
   loginWithPassword: (...args) => mockLoginWithPassword(...args),
   loginWithOAuth2: (...args) => mockLoginWithOAuth2(...args),
+  loginWithOAuth2Code: (...args) => mockLoginWithOAuth2Code(...args),
+  startOAuth2Redirect: (...args) => mockStartOAuth2Redirect(...args),
   registerUser: (...args) => mockRegisterUser(...args),
   updateUserRecord: (...args) => mockUpdateUserRecord(...args),
 }))
@@ -99,6 +103,29 @@ describe('Auth Store', () => {
     expect(mockLoginWithOAuth2).toHaveBeenCalledWith('google')
     expect(auth.user).toEqual({ id: 'u2', email: 'g@b.com' })
     expect(auth.token).toBe('tok-google')
+  })
+
+  it('starts and completes OAuth2 redirect login', async () => {
+    mockStartOAuth2Redirect.mockResolvedValue(undefined)
+    mockLoginWithOAuth2Code.mockResolvedValue({
+      record: { id: 'u2', email: 'g@b.com' },
+      token: 'tok-code',
+    })
+
+    const auth = useAuthStore()
+    await auth.startOAuth2Login('google', { redirectAfterLogin: '/checkout' })
+    expect(mockStartOAuth2Redirect).toHaveBeenCalledWith('google', { redirectAfterLogin: '/checkout' })
+
+    const payload = {
+      provider: 'google',
+      code: 'auth-code',
+      codeVerifier: 'verifier',
+      redirectUrl: 'https://store.jkim.win/login',
+    }
+    await auth.completeOAuth2Login(payload)
+    expect(mockLoginWithOAuth2Code).toHaveBeenCalledWith(payload)
+    expect(auth.user).toEqual({ id: 'u2', email: 'g@b.com' })
+    expect(auth.token).toBe('tok-code')
   })
 
   it('registers a user and logs them in', async () => {
